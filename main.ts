@@ -14,7 +14,7 @@ const denoJson = JSON.parse(
 );
 const VERSION = denoJson.version;
 
-await new Command()
+const cli = new Command()
   .name("designated-agent")
   .version(VERSION)
   .description("CLI tool for managing spec, design and agent files")
@@ -28,5 +28,12 @@ await new Command()
   .command("show", showCommand)
   .command("instruct", instructCommand)
   .command("paths", pathsCommand)
-  .command("healthcheck", healthcheckCommand)
-  .parse(Deno.args);
+  .command("healthcheck", healthcheckCommand);
+
+try {
+  await cli.parse(Deno.args);
+} catch (error: unknown) {
+  const message = error instanceof Error ? error.message : String(error);
+  console.error(`error: ${message}`);
+  Deno.exit(1);
+}

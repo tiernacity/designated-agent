@@ -307,6 +307,28 @@
       "created_at": "2026-01-21T11:40:18.687931+00:00",
       "updated_at": "2026-01-21T11:40:18.687931+00:00",
       "metadata_json": "{\"branch\":\"feat/init-and-agents\",\"commit\":\"0df12d2\",\"confidence\":95}"
+    },
+    {
+      "id": 29,
+      "change_id": "ba4c8912-35b3-42af-a7ad-8fcb134cef1f",
+      "node_type": "outcome",
+      "title": "Agent specs implementation complete: core logic, 7 CLI commands, 22 tests passing",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T11:48:15.398034+00:00",
+      "updated_at": "2026-01-21T11:48:15.398034+00:00",
+      "metadata_json": "{\"branch\":\"feat/init-and-agents\",\"confidence\":95}"
+    },
+    {
+      "id": 30,
+      "change_id": "e151cc84-da76-48d4-ab6d-58515687d6de",
+      "node_type": "action",
+      "title": "Committed agent specs implementation",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T11:48:27.551841+00:00",
+      "updated_at": "2026-01-21T11:48:27.551841+00:00",
+      "metadata_json": "{\"branch\":\"feat/init-and-agents\",\"commit\":\"77240e1\",\"confidence\":95}"
     }
   ],
   "edges": [
@@ -628,6 +650,28 @@
       "weight": 1.0,
       "rationale": "Commit captured",
       "created_at": "2026-01-21T11:40:18.731658+00:00"
+    },
+    {
+      "id": 30,
+      "from_node_id": 27,
+      "to_node_id": 29,
+      "from_change_id": "afc02a9a-1dc4-4820-9908-151ac5c93cb2",
+      "to_change_id": "ba4c8912-35b3-42af-a7ad-8fcb134cef1f",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Implementation complete",
+      "created_at": "2026-01-21T11:48:15.441794+00:00"
+    },
+    {
+      "id": 31,
+      "from_node_id": 29,
+      "to_node_id": 30,
+      "from_change_id": "ba4c8912-35b3-42af-a7ad-8fcb134cef1f",
+      "to_change_id": "e151cc84-da76-48d4-ab6d-58515687d6de",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Commit captured",
+      "created_at": "2026-01-21T11:48:27.597226+00:00"
     }
   ]
 }

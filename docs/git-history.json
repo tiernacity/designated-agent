@@ -1,5 +1,13 @@
 [
   {
+    "hash": "77240e16487b707f83cad78dce630d7f30b3fab6",
+    "short_hash": "77240e1",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T11:48:21Z",
+    "message": "feat: implement agent specs CLI commands\n\nAdd complete agent spec management:\n- Core logic in src/agents.ts (parse, stringify, CRUD operations)\n- CLI commands: init, list, add, remove, show, instruct, paths\n- 15 unit tests for core logic\n- 7 integration tests for CLI\n\nAll 22 tests passing.\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 15
+  },
+  {
     "hash": "0df12d207c500c95c0f7c61589c8af7a220e357f",
     "short_hash": "0df12d2",
     "author": "Chris Tierney",

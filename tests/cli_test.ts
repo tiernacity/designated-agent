@@ -221,7 +221,7 @@ Deno.test("healthcheck - succeeds when all files present and non-empty", async (
 
     const result = await runCli(tempDir, ["healthcheck"]);
     assertEquals(result.code, 0);
-    assertEquals(result.stdout, "");
+    assertEquals(result.stdout, "All checks passed\n");
   } finally {
     await Deno.remove(tempDir, { recursive: true });
   }

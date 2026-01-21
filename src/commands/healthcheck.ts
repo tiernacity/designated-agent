@@ -158,7 +158,7 @@ export const healthcheckCommand = new Command()
     const issues = await healthcheck(specs);
 
     if (issues.length === 0) {
-      // Silent success
+      console.log("All checks passed");
       Deno.exit(0);
     }
 

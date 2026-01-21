@@ -813,6 +813,39 @@
       "created_at": "2026-01-21T19:09:53.273449+00:00",
       "updated_at": "2026-01-21T19:09:53.273449+00:00",
       "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"commit\":\"2284e92\",\"confidence\":95}"
+    },
+    {
+      "id": 75,
+      "change_id": "a378b5bc-672d-416d-bc09-7191e12e3138",
+      "node_type": "goal",
+      "title": "Improve designated-agent workflow based on user testing feedback",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T20:30:00.322524+00:00",
+      "updated_at": "2026-01-21T20:30:00.322524+00:00",
+      "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"confidence\":90,\"prompt\":\"I've exercised this tool in a separate repo - to see how the integration and API is working. There is some feedback in this document ~/.tasks/designated-agent-feedback.md.\\n\\nKey direction from user:\\n1. healthcheck success output: YES\\n2. show AGENT.md content: NO - the point is to keep sub-agent context out of main conversation\\n3. Rethink workflow: sub-agent should run `agent instruct` itself, main conversation just says \\\"run this command and act on its instructions\\\"\\n4. Make Task delegation REQUIRED, not optional\\n5. DISCOURAGE main conversation from running `agent instruct`\\n6. Cross-module orchestration: deferred to reading list feature\\n7. Agent dependencies: too complex for now\"}"
+    },
+    {
+      "id": 76,
+      "change_id": "43f9f82e-0a3a-4e46-9875-03196eacf427",
+      "node_type": "observation",
+      "title": "Core workflow insight: main conversation should NOT run agent instruct. Sub-agents should self-retrieve their instructions to keep module context isolated.",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T20:30:05.954413+00:00",
+      "updated_at": "2026-01-21T20:30:05.954413+00:00",
+      "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"confidence\":95}"
+    },
+    {
+      "id": 77,
+      "change_id": "e9b8f1e3-ba58-48de-8097-b36f7f29de59",
+      "node_type": "outcome",
+      "title": "Workflow improvements implemented: healthcheck success message, rules file updated with required Task delegation and sub-agent self-retrieval pattern",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T20:35:09.655233+00:00",
+      "updated_at": "2026-01-21T20:35:09.655233+00:00",
+      "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"confidence\":95}"
     }
   ],
   "edges": [
@@ -1640,6 +1673,39 @@
       "weight": 1.0,
       "rationale": "Implementation complete",
       "created_at": "2026-01-21T19:09:58.793754+00:00"
+    },
+    {
+      "id": 76,
+      "from_node_id": 63,
+      "to_node_id": 75,
+      "from_change_id": "cc7590d3-e6dc-4ece-ba3f-e65503f7663d",
+      "to_change_id": "a378b5bc-672d-416d-bc09-7191e12e3138",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Follow-up based on user testing feedback",
+      "created_at": "2026-01-21T20:30:05.875067+00:00"
+    },
+    {
+      "id": 77,
+      "from_node_id": 75,
+      "to_node_id": 76,
+      "from_change_id": "a378b5bc-672d-416d-bc09-7191e12e3138",
+      "to_change_id": "43f9f82e-0a3a-4e46-9875-03196eacf427",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Key insight from user feedback",
+      "created_at": "2026-01-21T20:30:12.192382+00:00"
+    },
+    {
+      "id": 78,
+      "from_node_id": 75,
+      "to_node_id": 77,
+      "from_change_id": "a378b5bc-672d-416d-bc09-7191e12e3138",
+      "to_change_id": "e9b8f1e3-ba58-48de-8097-b36f7f29de59",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Implementation complete",
+      "created_at": "2026-01-21T20:35:13.693738+00:00"
     }
   ]
 }

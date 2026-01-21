@@ -97,38 +97,45 @@ designated-agent match --verbose <path>            # Show match details
 
 The most specific agent is listed first (based on path depth).
 
-## Using Task Agents
+## Workflow (REQUIRED)
 
-When working on code that has an associated agent, spawn a Task agent with the
-agent's instructions:
-
-```bash
-designated-agent agent instruct <name>             # Render instructions
-```
-
-Use this output when creating a Task agent prompt:
-
-```
-Working on <directory>
-
-<output of: designated-agent agent instruct <name>>
-
-TASK: <specific task description>
-```
-
-## Workflow
+**You MUST delegate to Task agents when working on code with an associated
+agent.** This keeps module-specific context isolated and the main conversation
+clean.
 
 1. **Before editing code**: Run `designated-agent match <path>` to check for
    agents
-2. **If an agent exists**: Spawn a Task agent with the agent's instructions
+2. **If an agent exists**: You MUST spawn a Task agent (see below)
 3. **If no agent exists**: Proceed in the main conversation
 4. **When creating new modules**: Consider adding an agent with
    `designated-agent add`
 5. **When instructions change**: Update AGENT.md with
    `designated-agent instruct`
 
+## Spawning Task Agents
+
+**IMPORTANT**: Do NOT run `designated-agent agent instruct` in the main
+conversation. The sub-agent retrieves its own instructions to keep module
+context out of the main conversation.
+
+When `designated-agent match` returns an agent, spawn a Task agent with this
+prompt structure:
+
+```
+Run `designated-agent agent instruct <name>` and follow the instructions it
+outputs.
+
+TASK: <specific task description>
+```
+
+The sub-agent will:
+
+1. Run the command to retrieve its module-specific instructions
+2. Follow those instructions while completing the task
+3. Return results to the main conversation
+
 ## Multiple Matches
 
 If `designated-agent match` returns multiple agents, the first is most specific.
-Use that agent for the task. Less specific agents provide broader context if
-needed.
+Spawn a Task agent for the most specific agent. If changes span multiple
+modules, spawn separate Task agents for each.

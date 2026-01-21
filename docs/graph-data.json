@@ -681,6 +681,116 @@
       "created_at": "2026-01-21T15:35:07.254555+00:00",
       "updated_at": "2026-01-21T15:35:07.254555+00:00",
       "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"confidence\":95}"
+    },
+    {
+      "id": 63,
+      "change_id": "cc7590d3-e6dc-4ece-ba3f-e65503f7663d",
+      "node_type": "goal",
+      "title": "Integrate designated-agent into Claude workflows",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T15:49:17.275909+00:00",
+      "updated_at": "2026-01-21T15:49:17.275909+00:00",
+      "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"confidence\":85,\"prompt\":\"I want to work on the next step: integrating designated-agent agents into claude workflows.\\n\\nEssentially, what I want is:\\n- CLAUDE is aware that designated-agent exists\\n- it knows what commands are most useful. It knows how to list commands and get help\\n- it knows that WHEN CODE IS BEING DESIGNED or WHEN CODE IS BEING EDITED or WHEN CODE IE BEING REVIEWED - there may be module/directory-specific instructions to use\\n- it knows to ask designated-agent to find such a sub-agent spec - based on file paths\\n- NOTE: we will need to add a new sub-command called, probably `match` so that claude can locate the correct agent for a file/directory. This should accept multiple paths if required, let's discuss the requirements\\n- claude knows that it should use task agents for these module/directory-specific tasks\\n- claude knows that it can collate instructions for a task agent, using the `designated-agent agent instruct` command\\n\\nI take inspiration from deciduous here. Take a look at the repo at this path, which uses deciduous and a similar task agent setup\\n\\n/Users/chris/working/github.com/tiernacity/medli\\n\\nThe CLAUDE.md file here, is a large amount of instruction for how to use deciduous. There are also some instructions for using the agents.toml file and what workflows to adopt. There are also some deciduous hooks, but let's not worry about hooks right now.\\n\\nI want a similar way to inject content into the CLAUDE.md file for designated-agent. I want to ensure it can be located again, so that future designated-agent updates can update the instructions in CLAUDE.md. So, perhaps we are using some \\\"guard\\\" lines, between which is our designated-agent content.\\n\\nDo some searching - are there commonly-used, standard ways to do this? Can CLAUDE.md \\\"import\\\" from another file? What examples are there, of this being done well?\"}"
+    },
+    {
+      "id": 64,
+      "change_id": "fc2e8f54-473a-4261-a1c2-e0b4a5b0baab",
+      "node_type": "observation",
+      "title": "CLAUDE.md supports @imports and .claude/rules/ auto-loading",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T15:51:43.031552+00:00",
+      "updated_at": "2026-01-21T15:51:43.031552+00:00",
+      "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"confidence\":95}"
+    },
+    {
+      "id": 65,
+      "change_id": "e00b0806-9276-4528-857d-0f9df6bd2fb9",
+      "node_type": "decision",
+      "title": "How to inject designated-agent context into Claude workflows",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T15:51:43.116304+00:00",
+      "updated_at": "2026-01-21T15:51:43.116304+00:00",
+      "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"confidence\":85}"
+    },
+    {
+      "id": 66,
+      "change_id": "7a7bfbba-b8e8-48d5-9dd6-6385eb426abb",
+      "node_type": "outcome",
+      "title": "match command design: single path input, return all matching specs ordered by specificity, --verbose for detail",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T16:09:22.408751+00:00",
+      "updated_at": "2026-01-21T16:09:22.408751+00:00",
+      "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"confidence\":90}"
+    },
+    {
+      "id": 67,
+      "change_id": "ccfc18d7-6c94-4f00-98f0-05047a093750",
+      "node_type": "observation",
+      "title": "Overlap between Claude's .claude/rules/ mechanism and designated-agent AGENT.md files. Key difference: AGENT.md lives alongside code, rules live in .claude/. Relationship TBD.",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T16:11:09.005122+00:00",
+      "updated_at": "2026-01-21T16:11:09.005122+00:00",
+      "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"confidence\":75}"
+    },
+    {
+      "id": 68,
+      "change_id": "70748f59-a92f-4144-93b5-167a7d05d760",
+      "node_type": "action",
+      "title": "Implement da match command",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T16:13:56.321771+00:00",
+      "updated_at": "2026-01-21T16:13:56.321771+00:00",
+      "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"confidence\":85}"
+    },
+    {
+      "id": 69,
+      "change_id": "7b0de3df-b78e-44a1-b1dd-5ee5e653e9ec",
+      "node_type": "outcome",
+      "title": "match command implemented: 45 tests passing, specificity sorting, --verbose flag",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T16:19:10.671638+00:00",
+      "updated_at": "2026-01-21T16:19:10.671638+00:00",
+      "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"confidence\":95}"
+    },
+    {
+      "id": 70,
+      "change_id": "cfe6215a-0095-403a-8d11-b17091138d97",
+      "node_type": "action",
+      "title": "Add .claude/rules/designated-agent.md to da init",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T16:21:25.053243+00:00",
+      "updated_at": "2026-01-21T16:21:25.053243+00:00",
+      "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"confidence\":85}"
+    },
+    {
+      "id": 71,
+      "change_id": "5d3886e4-3d9f-4210-a99c-9f53df9cad09",
+      "node_type": "outcome",
+      "title": "init now creates .claude/rules/designated-agent.md with Claude workflow instructions",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T16:24:10.714568+00:00",
+      "updated_at": "2026-01-21T16:24:10.714568+00:00",
+      "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"confidence\":95}"
+    },
+    {
+      "id": 72,
+      "change_id": "29b71978-f382-4dd5-91ca-99298212a116",
+      "node_type": "action",
+      "title": "Committed match command and Claude integration",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T16:26:10.675259+00:00",
+      "updated_at": "2026-01-21T16:26:10.675259+00:00",
+      "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"commit\":\"e5fbcac\",\"confidence\":95}"
     }
   ],
   "edges": [
@@ -1365,6 +1475,127 @@
       "weight": 1.0,
       "rationale": "Result",
       "created_at": "2026-01-21T15:35:10.873098+00:00"
+    },
+    {
+      "id": 63,
+      "from_node_id": 37,
+      "to_node_id": 63,
+      "from_change_id": "2888ad69-7d5f-4404-b956-ed8d2bc98af7",
+      "to_change_id": "cc7590d3-e6dc-4ece-ba3f-e65503f7663d",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Extends file-based instructions with Claude workflow integration",
+      "created_at": "2026-01-21T15:49:22.271768+00:00"
+    },
+    {
+      "id": 64,
+      "from_node_id": 63,
+      "to_node_id": 64,
+      "from_change_id": "cc7590d3-e6dc-4ece-ba3f-e65503f7663d",
+      "to_change_id": "fc2e8f54-473a-4261-a1c2-e0b4a5b0baab",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Research finding",
+      "created_at": "2026-01-21T15:51:46.993607+00:00"
+    },
+    {
+      "id": 65,
+      "from_node_id": 63,
+      "to_node_id": 65,
+      "from_change_id": "cc7590d3-e6dc-4ece-ba3f-e65503f7663d",
+      "to_change_id": "e00b0806-9276-4528-857d-0f9df6bd2fb9",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Design decision needed",
+      "created_at": "2026-01-21T15:51:47.016187+00:00"
+    },
+    {
+      "id": 66,
+      "from_node_id": 65,
+      "to_node_id": 66,
+      "from_change_id": "e00b0806-9276-4528-857d-0f9df6bd2fb9",
+      "to_change_id": "7a7bfbba-b8e8-48d5-9dd6-6385eb426abb",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Design resolved",
+      "created_at": "2026-01-21T16:09:26.161092+00:00"
+    },
+    {
+      "id": 67,
+      "from_node_id": 63,
+      "to_node_id": 67,
+      "from_change_id": "cc7590d3-e6dc-4ece-ba3f-e65503f7663d",
+      "to_change_id": "ccfc18d7-6c94-4f00-98f0-05047a093750",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Design consideration",
+      "created_at": "2026-01-21T16:11:12.125982+00:00"
+    },
+    {
+      "id": 68,
+      "from_node_id": 63,
+      "to_node_id": 68,
+      "from_change_id": "cc7590d3-e6dc-4ece-ba3f-e65503f7663d",
+      "to_change_id": "70748f59-a92f-4144-93b5-167a7d05d760",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Implementation",
+      "created_at": "2026-01-21T16:14:02.361057+00:00"
+    },
+    {
+      "id": 69,
+      "from_node_id": 68,
+      "to_node_id": 69,
+      "from_change_id": "70748f59-a92f-4144-93b5-167a7d05d760",
+      "to_change_id": "7b0de3df-b78e-44a1-b1dd-5ee5e653e9ec",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Implementation complete",
+      "created_at": "2026-01-21T16:19:14.527357+00:00"
+    },
+    {
+      "id": 70,
+      "from_node_id": 63,
+      "to_node_id": 70,
+      "from_change_id": "cc7590d3-e6dc-4ece-ba3f-e65503f7663d",
+      "to_change_id": "cfe6215a-0095-403a-8d11-b17091138d97",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Implementation of Claude integration",
+      "created_at": "2026-01-21T16:21:30.835565+00:00"
+    },
+    {
+      "id": 71,
+      "from_node_id": 70,
+      "to_node_id": 71,
+      "from_change_id": "cfe6215a-0095-403a-8d11-b17091138d97",
+      "to_change_id": "5d3886e4-3d9f-4210-a99c-9f53df9cad09",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Implementation complete",
+      "created_at": "2026-01-21T16:24:15.075782+00:00"
+    },
+    {
+      "id": 72,
+      "from_node_id": 69,
+      "to_node_id": 72,
+      "from_change_id": "7b0de3df-b78e-44a1-b1dd-5ee5e653e9ec",
+      "to_change_id": "29b71978-f382-4dd5-91ca-99298212a116",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Commit captured",
+      "created_at": "2026-01-21T16:26:14.858613+00:00"
+    },
+    {
+      "id": 73,
+      "from_node_id": 71,
+      "to_node_id": 72,
+      "from_change_id": "5d3886e4-3d9f-4210-a99c-9f53df9cad09",
+      "to_change_id": "29b71978-f382-4dd5-91ca-99298212a116",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Commit captured",
+      "created_at": "2026-01-21T16:26:14.879162+00:00"
     }
   ]
 }

@@ -27,3 +27,6 @@ export const TEMPLATE_FILE = ".designated-agent/instruction-template.md";
 
 /** Path to Claude rules file in user's project */
 export const CLAUDE_RULES_FILE = ".claude/rules/designated-agent.md";
+
+/** Path to da-check command file in user's project */
+export const DA_CHECK_COMMAND_FILE = ".claude/commands/da-check.md";

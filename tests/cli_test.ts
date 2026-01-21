@@ -359,7 +359,7 @@ Deno.test("match --verbose - shows details", async () => {
 
 // Integrate/deintegrate tests
 
-Deno.test("integrate - creates .claude/rules/designated-agent.md", async () => {
+Deno.test("integrate - creates rules and command files", async () => {
   const tempDir = await Deno.makeTempDir();
   try {
     const result = await runCli(tempDir, ["integrate"]);
@@ -369,19 +369,36 @@ Deno.test("integrate - creates .claude/rules/designated-agent.md", async () => {
       result.stdout,
       "Created .claude/rules/designated-agent.md",
     );
+    assertStringIncludes(
+      result.stdout,
+      "Created .claude/commands/da-check.md",
+    );
 
-    // Verify file exists
-    const stat = await Deno.stat(
+    // Verify rules file exists
+    const rulesStat = await Deno.stat(
       `${tempDir}/.claude/rules/designated-agent.md`,
     );
-    assertEquals(stat.isFile, true);
+    assertEquals(rulesStat.isFile, true);
 
-    // Verify content
-    const content = await Deno.readTextFile(
+    // Verify command file exists
+    const commandStat = await Deno.stat(
+      `${tempDir}/.claude/commands/da-check.md`,
+    );
+    assertEquals(commandStat.isFile, true);
+
+    // Verify rules content
+    const rulesContent = await Deno.readTextFile(
       `${tempDir}/.claude/rules/designated-agent.md`,
     );
-    assertStringIncludes(content, "Designated Agent");
-    assertStringIncludes(content, "designated-agent match");
+    assertStringIncludes(rulesContent, "Designated Agent");
+    assertStringIncludes(rulesContent, "designated-agent match");
+
+    // Verify command content
+    const commandContent = await Deno.readTextFile(
+      `${tempDir}/.claude/commands/da-check.md`,
+    );
+    assertStringIncludes(commandContent, "healthcheck");
+    assertStringIncludes(commandContent, "--agent-guidance");
   } finally {
     await Deno.remove(tempDir, { recursive: true });
   }
@@ -400,17 +417,21 @@ Deno.test("integrate - idempotent (second run says already exists)", async () =>
   }
 });
 
-Deno.test("deintegrate - removes .claude/rules/designated-agent.md", async () => {
+Deno.test("deintegrate - removes rules and command files", async () => {
   const tempDir = await Deno.makeTempDir();
   try {
     // First integrate
     await runCli(tempDir, ["integrate"]);
 
-    // Verify file exists
-    const stat = await Deno.stat(
+    // Verify files exist
+    const rulesStat = await Deno.stat(
       `${tempDir}/.claude/rules/designated-agent.md`,
     );
-    assertEquals(stat.isFile, true);
+    assertEquals(rulesStat.isFile, true);
+    const commandStat = await Deno.stat(
+      `${tempDir}/.claude/commands/da-check.md`,
+    );
+    assertEquals(commandStat.isFile, true);
 
     // Deintegrate
     const result = await runCli(tempDir, ["deintegrate"]);
@@ -419,11 +440,23 @@ Deno.test("deintegrate - removes .claude/rules/designated-agent.md", async () =>
       result.stdout,
       "Removed .claude/rules/designated-agent.md",
     );
+    assertStringIncludes(
+      result.stdout,
+      "Removed .claude/commands/da-check.md",
+    );
 
-    // Verify file is gone
+    // Verify rules file is gone
     try {
       await Deno.stat(`${tempDir}/.claude/rules/designated-agent.md`);
-      throw new Error("File should not exist");
+      throw new Error("Rules file should not exist");
+    } catch (error) {
+      assertEquals(error instanceof Deno.errors.NotFound, true);
+    }
+
+    // Verify command file is gone
+    try {
+      await Deno.stat(`${tempDir}/.claude/commands/da-check.md`);
+      throw new Error("Command file should not exist");
     } catch (error) {
       assertEquals(error instanceof Deno.errors.NotFound, true);
     }

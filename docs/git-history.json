@@ -1,5 +1,13 @@
 [
   {
+    "hash": "6d21d4ebbf16d45a3d3fb5ff94a571d539af48ce",
+    "short_hash": "6d21d4e",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T22:24:35Z",
+    "message": "feat: add user-friendly guidance to default healthcheck output\n\nHealthcheck now provides helpful guidance for both audiences:\n\n- User mode (default): Advisory tone with symbols (✗ ⚠ ℹ)\n  \"ERRORS - address these now to ensure the system functions\"\n  \"WARNINGS - consider addressing these for better results\"\n  \"INFO - suggestions for improvement\"\n\n- Agent mode (--agent-guidance): Directive tone for Claude\n  \"You MUST stop...\" / \"You should warn/inform the user...\"\n  \"Offer to help by...\" / \"Ask the user...\"\n\nSame issues, different rendering for different audiences.\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 4
+  },
+  {
     "hash": "f01bbcb730776c359c1b1980788c666964603122",
     "short_hash": "f01bbcb",
     "author": "Chris Tierney",

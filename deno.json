@@ -8,7 +8,7 @@
     "lint": "deno lint && deno fmt --check",
     "fmt": "deno fmt",
     "install": "deno install --global --allow-read --allow-write --allow-run -n da -f --config deno.json main.ts && deno install --global --allow-read --allow-write --allow-run -n designated-agent -f --config deno.json main.ts",
-    "compile": "deno compile --allow-read --allow-write --allow-run --include templates/instruction-template.md --include templates/claude-rules.md --output designated-agent main.ts"
+    "compile": "deno compile --allow-read --allow-write --allow-run --include templates/instruction-template.md --include templates/claude-rules.md --include templates/commands/da-check.md --output designated-agent main.ts"
   },
   "imports": {
     "@cliffy/command": "jsr:@cliffy/command@1.0.0-rc.7",

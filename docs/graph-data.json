@@ -989,6 +989,39 @@
       "created_at": "2026-01-21T22:19:32.720579+00:00",
       "updated_at": "2026-01-21T22:19:32.720579+00:00",
       "metadata_json": "{\"branch\":\"feat/reading-list\",\"commit\":\"f01bbcb\",\"confidence\":95}"
+    },
+    {
+      "id": 91,
+      "change_id": "15893240-a7b7-4866-8d53-b678cedae40b",
+      "node_type": "action",
+      "title": "Add user-friendly guidance to default healthcheck output",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T22:22:07.434765+00:00",
+      "updated_at": "2026-01-21T22:22:07.434765+00:00",
+      "metadata_json": "{\"branch\":\"feat/reading-list\",\"confidence\":85}"
+    },
+    {
+      "id": 92,
+      "change_id": "2792ae37-f58c-4956-8539-df55e9f3656d",
+      "node_type": "outcome",
+      "title": "User-friendly healthcheck guidance implemented",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T22:24:23.954566+00:00",
+      "updated_at": "2026-01-21T22:24:23.954566+00:00",
+      "metadata_json": "{\"branch\":\"feat/reading-list\",\"confidence\":95}"
+    },
+    {
+      "id": 93,
+      "change_id": "e14649d3-316b-46cd-b11a-5d530c47b1a5",
+      "node_type": "outcome",
+      "title": "Committed user-friendly healthcheck guidance",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T22:24:40.292095+00:00",
+      "updated_at": "2026-01-21T22:24:40.292095+00:00",
+      "metadata_json": "{\"branch\":\"feat/reading-list\",\"commit\":\"6d21d4e\",\"confidence\":95}"
     }
   ],
   "edges": [
@@ -2003,6 +2036,39 @@
       "weight": 1.0,
       "rationale": "Commit captured",
       "created_at": "2026-01-21T22:19:32.743791+00:00"
+    },
+    {
+      "id": 93,
+      "from_node_id": 86,
+      "to_node_id": 91,
+      "from_change_id": "d7a1c252-5437-4ae0-b8eb-b921a15c378a",
+      "to_change_id": "15893240-a7b7-4866-8d53-b678cedae40b",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "User guidance enhancement",
+      "created_at": "2026-01-21T22:22:12.654069+00:00"
+    },
+    {
+      "id": 94,
+      "from_node_id": 91,
+      "to_node_id": 92,
+      "from_change_id": "15893240-a7b7-4866-8d53-b678cedae40b",
+      "to_change_id": "2792ae37-f58c-4956-8539-df55e9f3656d",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Implementation complete",
+      "created_at": "2026-01-21T22:24:23.979411+00:00"
+    },
+    {
+      "id": 95,
+      "from_node_id": 92,
+      "to_node_id": 93,
+      "from_change_id": "2792ae37-f58c-4956-8539-df55e9f3656d",
+      "to_change_id": "e14649d3-316b-46cd-b11a-5d530c47b1a5",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Commit captured",
+      "created_at": "2026-01-21T22:24:40.313682+00:00"
     }
   ]
 }

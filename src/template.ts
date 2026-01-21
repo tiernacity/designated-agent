@@ -1,4 +1,8 @@
-import { CLAUDE_RULES_FILE, TEMPLATE_FILE } from "./config.ts";
+import {
+  CLAUDE_RULES_FILE,
+  DA_CHECK_COMMAND_FILE,
+  TEMPLATE_FILE,
+} from "./config.ts";
 import { AGENTS_DIR } from "./agents.ts";
 
 /** Path to bundled template file relative to this module */
@@ -10,6 +14,12 @@ const BUNDLED_TEMPLATE_PATH = new URL(
 /** Path to bundled Claude rules file relative to this module */
 const BUNDLED_CLAUDE_RULES_PATH = new URL(
   "../templates/claude-rules.md",
+  import.meta.url,
+);
+
+/** Path to bundled da-check command file relative to this module */
+const BUNDLED_DA_CHECK_COMMAND_PATH = new URL(
+  "../templates/commands/da-check.md",
   import.meta.url,
 );
 
@@ -94,6 +104,13 @@ async function readBundledClaudeRules(): Promise<string> {
 }
 
 /**
+ * Read the bundled da-check command from this package.
+ */
+async function readBundledDaCheckCommand(): Promise<string> {
+  return await Deno.readTextFile(BUNDLED_DA_CHECK_COMMAND_PATH);
+}
+
+/**
  * Initialize template file by copying from bundled template (idempotent).
  * Returns true if file was created, false if it already existed.
  */
@@ -164,6 +181,58 @@ export async function removeClaudeRulesFile(
   basePath: string = ".",
 ): Promise<boolean> {
   const filePath = `${basePath}/${CLAUDE_RULES_FILE}`;
+
+  try {
+    await Deno.remove(filePath);
+    return true;
+  } catch (error) {
+    if (error instanceof Deno.errors.NotFound) {
+      return false;
+    }
+    throw error;
+  }
+}
+
+/**
+ * Initialize da-check command file by copying from bundled template (idempotent).
+ * Creates .claude/commands/ directory if it doesn't exist.
+ * Returns true if file was created, false if it already existed.
+ */
+export async function initDaCheckCommandFile(
+  basePath: string = ".",
+): Promise<boolean> {
+  const filePath = `${basePath}/${DA_CHECK_COMMAND_FILE}`;
+  const dirPath = filePath.substring(0, filePath.lastIndexOf("/"));
+
+  try {
+    await Deno.mkdir(dirPath, { recursive: true });
+  } catch (error) {
+    if (!(error instanceof Deno.errors.AlreadyExists)) {
+      throw error;
+    }
+  }
+
+  try {
+    await Deno.stat(filePath);
+    return false;
+  } catch (error) {
+    if (error instanceof Deno.errors.NotFound) {
+      const content = await readBundledDaCheckCommand();
+      await Deno.writeTextFile(filePath, content);
+      return true;
+    }
+    throw error;
+  }
+}
+
+/**
+ * Remove da-check command file.
+ * Returns true if file was removed, false if it didn't exist.
+ */
+export async function removeDaCheckCommandFile(
+  basePath: string = ".",
+): Promise<boolean> {
+  const filePath = `${basePath}/${DA_CHECK_COMMAND_FILE}`;
 
   try {
     await Deno.remove(filePath);

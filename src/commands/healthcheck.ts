@@ -4,6 +4,7 @@ import {
   type HealthcheckIssue,
   readAgentsFile,
 } from "../agents.ts";
+import { MAX_INSTRUCTION_CHARS } from "../config.ts";
 
 function formatIssuesList(issues: HealthcheckIssue[]): string {
   const lines: string[] = [];
@@ -11,6 +12,7 @@ function formatIssuesList(issues: HealthcheckIssue[]): string {
   const missingFiles = issues.filter((i) => i.type === "missing_file");
   const emptyFiles = issues.filter((i) => i.type === "empty_file");
   const orphanFiles = issues.filter((i) => i.type === "orphan_file");
+  const oversizedFiles = issues.filter((i) => i.type === "oversized_file");
 
   if (missingFiles.length > 0) {
     lines.push("Missing instruction files:");
@@ -23,6 +25,13 @@ function formatIssuesList(issues: HealthcheckIssue[]): string {
     lines.push("Empty instruction files:");
     for (const issue of emptyFiles) {
       lines.push(`  ${issue.path}`);
+    }
+  }
+
+  if (oversizedFiles.length > 0) {
+    lines.push(`Oversized instruction files (>${MAX_INSTRUCTION_CHARS} chars):`);
+    for (const issue of oversizedFiles) {
+      lines.push(`  ${issue.path} (${issue.charCount} chars)`);
     }
   }
 
@@ -42,6 +51,7 @@ function formatAgentGuidance(issues: HealthcheckIssue[]): string {
   const missingFiles = issues.filter((i) => i.type === "missing_file");
   const emptyFiles = issues.filter((i) => i.type === "empty_file");
   const orphanFiles = issues.filter((i) => i.type === "orphan_file");
+  const oversizedFiles = issues.filter((i) => i.type === "oversized_file");
 
   if (missingFiles.length > 0) {
     lines.push("## Missing instruction files");
@@ -63,6 +73,19 @@ function formatAgentGuidance(issues: HealthcheckIssue[]): string {
     lines.push("");
     for (const issue of emptyFiles) {
       lines.push(`- ${issue.path}`);
+    }
+    lines.push("");
+  }
+
+  if (oversizedFiles.length > 0) {
+    lines.push("## Oversized instruction files");
+    lines.push("");
+    lines.push(
+      `The following instruction files exceed the ${MAX_INSTRUCTION_CHARS} character limit:`,
+    );
+    lines.push("");
+    for (const issue of oversizedFiles) {
+      lines.push(`- ${issue.path} (${issue.charCount} chars)`);
     }
     lines.push("");
   }
@@ -99,6 +122,15 @@ function formatAgentGuidance(issues: HealthcheckIssue[]): string {
   if (emptyFiles.length > 0) {
     lines.push(
       "- Write instructions to file: Edit the AGENT.md file directly",
+    );
+  }
+
+  if (oversizedFiles.length > 0) {
+    lines.push(
+      "- Reduce file size: Edit the AGENT.md file to be more concise",
+    );
+    lines.push(
+      "- Split into multiple agents: Break up responsibilities into separate directories",
     );
   }
 

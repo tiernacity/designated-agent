@@ -1,4 +1,8 @@
 import { parse, stringify } from "@std/toml";
+import {
+  INSTRUCTION_FILENAME,
+  MAX_INSTRUCTION_CHARS,
+} from "./config.ts";
 
 /** Agent spec configuration */
 export interface AgentSpec {
@@ -106,18 +110,19 @@ export async function readInstructionFile(
 
 /** Healthcheck issue types */
 export interface HealthcheckIssue {
-  type: "missing_file" | "orphan_file" | "empty_file";
+  type: "missing_file" | "orphan_file" | "empty_file" | "oversized_file";
   path: string;
+  /** Character count for oversized_file issues */
+  charCount?: number;
 }
 
 /** Find all AGENT.md files using glob pattern */
 export async function findInstructionFiles(
   basePath: string = ".",
-  _pattern: string = "**/AGENT.md",
 ): Promise<string[]> {
   const files: string[] = [];
   const glob = new Deno.Command("find", {
-    args: [basePath, "-name", "AGENT.md", "-type", "f"],
+    args: [basePath, "-name", INSTRUCTION_FILENAME, "-type", "f"],
     stdout: "piped",
     stderr: "piped",
   });
@@ -156,6 +161,21 @@ export async function instructionFileEmpty(
   }
 }
 
+/** Get character count of instruction file */
+export async function getInstructionCharCount(
+  instructionPath: string,
+  basePath: string = ".",
+): Promise<number> {
+  if (!instructionPath) return 0;
+  const fullPath = `${basePath}/${instructionPath}`;
+  try {
+    const content = await Deno.readTextFile(fullPath);
+    return content.length;
+  } catch {
+    return 0;
+  }
+}
+
 /** Run healthcheck on agents.toml */
 export async function healthcheck(
   specs: AgentSpec[],
@@ -163,7 +183,7 @@ export async function healthcheck(
 ): Promise<HealthcheckIssue[]> {
   const issues: HealthcheckIssue[] = [];
 
-  // Check for missing and empty instruction files
+  // Check for missing, empty, and oversized instruction files
   const referencedPaths = new Set<string>();
   for (const agent of specs) {
     if (agent.instruction) {
@@ -181,6 +201,19 @@ export async function healthcheck(
             type: "empty_file",
             path: agent.instruction,
           });
+        } else {
+          // Check for oversized files
+          const charCount = await getInstructionCharCount(
+            agent.instruction,
+            basePath,
+          );
+          if (charCount > MAX_INSTRUCTION_CHARS) {
+            issues.push({
+              type: "oversized_file",
+              path: agent.instruction,
+              charCount,
+            });
+          }
         }
       }
     }

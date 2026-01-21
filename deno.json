@@ -1,0 +1,12 @@
+{
+  "name": "@tiernacity/designated-agent",
+  "version": "0.1.0",
+  "exports": "./main.ts",
+  "tasks": {
+    "dev": "deno run --allow-read --allow-write main.ts",
+    "compile": "deno compile --allow-read --allow-write --output designated-agent main.ts"
+  },
+  "imports": {
+    "@cliffy/command": "jsr:@cliffy/command@1.0.0-rc.7"
+  }
+}

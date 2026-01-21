@@ -1,1 +1,325 @@
-{"nodes":[],"edges":[]}
+{
+  "nodes": [
+    {
+      "id": 1,
+      "change_id": "24eb49b1-cfee-4f5f-8a97-697c2e533778",
+      "node_type": "goal",
+      "title": "Bootstrap CLI tool for managing spec, design and agent files",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T10:42:03.911658+00:00",
+      "updated_at": "2026-01-21T10:42:03.911658+00:00",
+      "metadata_json": "{\"branch\":\"main\",\"confidence\":90,\"prompt\":\"Our first goal is to bootstrap this repo. We will be creating a CLI tool. It will be quite lightweight - one that offers sub-commands and arguments for flexible use. Its main purposes will be to:\\n- be easily installable without dependencies, and usable with claude code\\n- manage a collection of spec, design and agent files\\n- provide a CLI to be consumed by claude code during work on other repositories\\n\\nThe tool will not do any heavy processing and, for now, I am not concerned about performance. Agility and ease of adapting the code are more important, while we work out the right shape.\\n\\nOur first choice is to choose the languages/libraries we will need. I'd prefer to use typescript and \\\"lightweight\\\", focussed external dependencies. deno would be on my list but there are others for sure. What options are there, let's record the goal and discuss\"}"
+    },
+    {
+      "id": 2,
+      "change_id": "03ba21af-cc9f-4db7-8924-1c501f3a1bfd",
+      "node_type": "decision",
+      "title": "Choose TypeScript runtime and CLI framework",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T10:42:11.060431+00:00",
+      "updated_at": "2026-01-21T10:42:11.060431+00:00",
+      "metadata_json": "{\"branch\":\"main\",\"confidence\":80}"
+    },
+    {
+      "id": 3,
+      "change_id": "45ee9dd0-b324-487f-b866-ea8d42b67d3b",
+      "node_type": "option",
+      "title": "Deno with std/flags or Cliffy",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T10:42:27.679780+00:00",
+      "updated_at": "2026-01-21T10:42:27.679780+00:00",
+      "metadata_json": "{\"branch\":\"main\",\"confidence\":85}"
+    },
+    {
+      "id": 4,
+      "change_id": "aec64c77-a3b8-47b9-a643-b5ff4d91e6a6",
+      "node_type": "option",
+      "title": "Bun with citty or Commander.js",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T10:42:27.789287+00:00",
+      "updated_at": "2026-01-21T10:42:27.789287+00:00",
+      "metadata_json": "{\"branch\":\"main\",\"confidence\":70}"
+    },
+    {
+      "id": 5,
+      "change_id": "0cfda66c-9509-40d6-8226-8ab846afaf5e",
+      "node_type": "option",
+      "title": "Node.js with tsx and Commander.js",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T10:42:27.885033+00:00",
+      "updated_at": "2026-01-21T10:42:27.885033+00:00",
+      "metadata_json": "{\"branch\":\"main\",\"confidence\":60}"
+    },
+    {
+      "id": 6,
+      "change_id": "24e2a34f-14d0-48ae-9b9c-252ccc07318e",
+      "node_type": "outcome",
+      "title": "Selected Deno with Cliffy for subcommand support",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T10:46:04.877783+00:00",
+      "updated_at": "2026-01-21T10:46:04.877783+00:00",
+      "metadata_json": "{\"branch\":\"main\",\"confidence\":95}"
+    },
+    {
+      "id": 7,
+      "change_id": "6504f925-0b05-46e1-804c-86e023ed00d4",
+      "node_type": "decision",
+      "title": "Release and distribution strategy",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T10:46:12.191142+00:00",
+      "updated_at": "2026-01-21T10:46:12.191142+00:00",
+      "metadata_json": "{\"branch\":\"main\",\"confidence\":80}"
+    },
+    {
+      "id": 8,
+      "change_id": "0fb0a443-5fde-4e46-a875-41901c624272",
+      "node_type": "option",
+      "title": "GitHub Releases with cross-compiled binaries via Actions",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T10:46:21.384973+00:00",
+      "updated_at": "2026-01-21T10:46:21.384973+00:00",
+      "metadata_json": "{\"branch\":\"main\",\"confidence\":90}"
+    },
+    {
+      "id": 9,
+      "change_id": "c979b95c-ed68-4b97-bd72-ffaecf20665d",
+      "node_type": "decision",
+      "title": "CLI executable naming - primary name and short alias",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T10:50:02.942214+00:00",
+      "updated_at": "2026-01-21T10:50:02.942214+00:00",
+      "metadata_json": "{\"branch\":\"main\",\"confidence\":75}"
+    },
+    {
+      "id": 10,
+      "change_id": "85df5ac3-aacd-4d04-b124-ab99331a30fa",
+      "node_type": "observation",
+      "title": "Dashes in CLI names are common: docker-compose, git-lfs, aws-cli. But top tools often use short names: git, npm, deno, cargo",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T10:50:09.883851+00:00",
+      "updated_at": "2026-01-21T10:50:09.883851+00:00",
+      "metadata_json": "{\"branch\":\"main\",\"confidence\":90}"
+    },
+    {
+      "id": 11,
+      "change_id": "5136e9b9-6ec3-4b5a-89ef-f218f518c919",
+      "node_type": "outcome",
+      "title": "Primary name: designated-agent. Alias da provided via homebrew/shell config - avoids namespace conflicts",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T10:52:20.674679+00:00",
+      "updated_at": "2026-01-21T10:52:20.674679+00:00",
+      "metadata_json": "{\"branch\":\"main\",\"confidence\":95}"
+    },
+    {
+      "id": 12,
+      "change_id": "cc813394-b4a4-4649-b53d-25ca56077906",
+      "node_type": "outcome",
+      "title": "Approved: GitHub Releases with cross-compiled binaries, checksums for future homebrew",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T10:52:27.763397+00:00",
+      "updated_at": "2026-01-21T10:52:27.763397+00:00",
+      "metadata_json": "{\"branch\":\"main\",\"confidence\":95}"
+    },
+    {
+      "id": 13,
+      "change_id": "f705b71a-d672-4825-aee6-f096c3bbf886",
+      "node_type": "action",
+      "title": "Bootstrap minimal CLI: deno.json, main.ts with Cliffy, version output",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T10:53:39.057354+00:00",
+      "updated_at": "2026-01-21T10:53:39.057354+00:00",
+      "metadata_json": "{\"branch\":\"main\",\"confidence\":90}"
+    },
+    {
+      "id": 14,
+      "change_id": "f81e100e-c969-4421-a305-486c948090af",
+      "node_type": "outcome",
+      "title": "Minimal CLI working: outputs version with no args and --version",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T10:59:29.384891+00:00",
+      "updated_at": "2026-01-21T10:59:29.384891+00:00",
+      "metadata_json": "{\"branch\":\"main\",\"confidence\":95}"
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "from_node_id": 1,
+      "to_node_id": 2,
+      "from_change_id": "24eb49b1-cfee-4f5f-8a97-697c2e533778",
+      "to_change_id": "03ba21af-cc9f-4db7-8924-1c501f3a1bfd",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "First decision to make before implementation",
+      "created_at": "2026-01-21T10:42:17.670792+00:00"
+    },
+    {
+      "id": 2,
+      "from_node_id": 2,
+      "to_node_id": 3,
+      "from_change_id": "03ba21af-cc9f-4db7-8924-1c501f3a1bfd",
+      "to_change_id": "45ee9dd0-b324-487f-b866-ea8d42b67d3b",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Option A",
+      "created_at": "2026-01-21T10:42:31.347990+00:00"
+    },
+    {
+      "id": 3,
+      "from_node_id": 2,
+      "to_node_id": 4,
+      "from_change_id": "03ba21af-cc9f-4db7-8924-1c501f3a1bfd",
+      "to_change_id": "aec64c77-a3b8-47b9-a643-b5ff4d91e6a6",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Option B",
+      "created_at": "2026-01-21T10:42:31.373213+00:00"
+    },
+    {
+      "id": 4,
+      "from_node_id": 2,
+      "to_node_id": 5,
+      "from_change_id": "03ba21af-cc9f-4db7-8924-1c501f3a1bfd",
+      "to_change_id": "0cfda66c-9509-40d6-8226-8ab846afaf5e",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Option C",
+      "created_at": "2026-01-21T10:42:31.397052+00:00"
+    },
+    {
+      "id": 5,
+      "from_node_id": 2,
+      "to_node_id": 6,
+      "from_change_id": "03ba21af-cc9f-4db7-8924-1c501f3a1bfd",
+      "to_change_id": "24e2a34f-14d0-48ae-9b9c-252ccc07318e",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Decision resolved",
+      "created_at": "2026-01-21T10:46:09.325608+00:00"
+    },
+    {
+      "id": 6,
+      "from_node_id": 3,
+      "to_node_id": 6,
+      "from_change_id": "45ee9dd0-b324-487f-b866-ea8d42b67d3b",
+      "to_change_id": "24e2a34f-14d0-48ae-9b9c-252ccc07318e",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Option selected",
+      "created_at": "2026-01-21T10:46:09.348740+00:00"
+    },
+    {
+      "id": 7,
+      "from_node_id": 1,
+      "to_node_id": 7,
+      "from_change_id": "24eb49b1-cfee-4f5f-8a97-697c2e533778",
+      "to_change_id": "6504f925-0b05-46e1-804c-86e023ed00d4",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Second decision for bootstrap",
+      "created_at": "2026-01-21T10:46:15.129462+00:00"
+    },
+    {
+      "id": 8,
+      "from_node_id": 7,
+      "to_node_id": 8,
+      "from_change_id": "6504f925-0b05-46e1-804c-86e023ed00d4",
+      "to_change_id": "0fb0a443-5fde-4e46-a875-41901c624272",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Primary approach",
+      "created_at": "2026-01-21T10:46:25.512424+00:00"
+    },
+    {
+      "id": 9,
+      "from_node_id": 1,
+      "to_node_id": 9,
+      "from_change_id": "24eb49b1-cfee-4f5f-8a97-697c2e533778",
+      "to_change_id": "c979b95c-ed68-4b97-bd72-ffaecf20665d",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Naming decision for CLI",
+      "created_at": "2026-01-21T10:50:06.070650+00:00"
+    },
+    {
+      "id": 10,
+      "from_node_id": 9,
+      "to_node_id": 10,
+      "from_change_id": "c979b95c-ed68-4b97-bd72-ffaecf20665d",
+      "to_change_id": "85df5ac3-aacd-4d04-b124-ab99331a30fa",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Context for naming",
+      "created_at": "2026-01-21T10:50:12.847905+00:00"
+    },
+    {
+      "id": 11,
+      "from_node_id": 9,
+      "to_node_id": 11,
+      "from_change_id": "c979b95c-ed68-4b97-bd72-ffaecf20665d",
+      "to_change_id": "5136e9b9-6ec3-4b5a-89ef-f218f518c919",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Decision resolved",
+      "created_at": "2026-01-21T10:52:23.829745+00:00"
+    },
+    {
+      "id": 12,
+      "from_node_id": 7,
+      "to_node_id": 12,
+      "from_change_id": "6504f925-0b05-46e1-804c-86e023ed00d4",
+      "to_change_id": "cc813394-b4a4-4649-b53d-25ca56077906",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Decision resolved",
+      "created_at": "2026-01-21T10:52:31.055444+00:00"
+    },
+    {
+      "id": 13,
+      "from_node_id": 8,
+      "to_node_id": 12,
+      "from_change_id": "0fb0a443-5fde-4e46-a875-41901c624272",
+      "to_change_id": "cc813394-b4a4-4649-b53d-25ca56077906",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Approach approved",
+      "created_at": "2026-01-21T10:52:31.077507+00:00"
+    },
+    {
+      "id": 14,
+      "from_node_id": 1,
+      "to_node_id": 13,
+      "from_change_id": "24eb49b1-cfee-4f5f-8a97-697c2e533778",
+      "to_change_id": "f705b71a-d672-4825-aee6-f096c3bbf886",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "First implementation step",
+      "created_at": "2026-01-21T10:53:42.217188+00:00"
+    },
+    {
+      "id": 15,
+      "from_node_id": 13,
+      "to_node_id": 14,
+      "from_change_id": "f705b71a-d672-4825-aee6-f096c3bbf886",
+      "to_change_id": "f81e100e-c969-4421-a305-486c948090af",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Implementation complete",
+      "created_at": "2026-01-21T10:59:33.348927+00:00"
+    }
+  ]
+}

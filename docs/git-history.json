@@ -1,5 +1,13 @@
 [
   {
+    "hash": "850721c5cf4f77e87402b44ce219880795b02c64",
+    "short_hash": "850721c",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T14:33:32Z",
+    "message": "fix: catch errors and display clean single-line messages\n\nWraps CLI execution in try-catch to prevent stack traces from showing\nto users. Errors now display as \"error: <message>\" and exit with code 1.\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 1
+  },
+  {
     "hash": "3444e7b5307667f4fbfd5a42999761fdb8894780",
     "short_hash": "3444e7b",
     "author": "Chris Tierney",

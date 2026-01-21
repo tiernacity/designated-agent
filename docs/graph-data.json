@@ -538,6 +538,28 @@
       "created_at": "2026-01-21T14:31:21.726077+00:00",
       "updated_at": "2026-01-21T14:31:21.726077+00:00",
       "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"commit\":\"3444e7b\",\"confidence\":95}"
+    },
+    {
+      "id": 50,
+      "change_id": "19f4167b-f679-415c-aac7-6de020fb37fa",
+      "node_type": "action",
+      "title": "Implement global error handler in main.ts",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T14:31:39.533449+00:00",
+      "updated_at": "2026-01-21T14:31:39.533449+00:00",
+      "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"confidence\":90}"
+    },
+    {
+      "id": 51,
+      "change_id": "7b614ca8-d16c-418b-a1f5-32cfe7fad1d0",
+      "node_type": "outcome",
+      "title": "Error handling implemented: clean single-line messages, no stack traces",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T14:33:36.569855+00:00",
+      "updated_at": "2026-01-21T14:33:36.569855+00:00",
+      "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"commit\":\"850721c\",\"confidence\":95}"
     }
   ],
   "edges": [
@@ -1079,6 +1101,28 @@
       "weight": 1.0,
       "rationale": "Commit captures implementation",
       "created_at": "2026-01-21T14:31:26.988168+00:00"
+    },
+    {
+      "id": 50,
+      "from_node_id": 48,
+      "to_node_id": 50,
+      "from_change_id": "cf927c1c-8fa0-41c1-99c9-6386bfc9050d",
+      "to_change_id": "19f4167b-f679-415c-aac7-6de020fb37fa",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Implementation of error handling goal",
+      "created_at": "2026-01-21T14:31:45.168939+00:00"
+    },
+    {
+      "id": 51,
+      "from_node_id": 50,
+      "to_node_id": 51,
+      "from_change_id": "19f4167b-f679-415c-aac7-6de020fb37fa",
+      "to_change_id": "7b614ca8-d16c-418b-a1f5-32cfe7fad1d0",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Implementation complete",
+      "created_at": "2026-01-21T14:33:41.108030+00:00"
     }
   ]
 }

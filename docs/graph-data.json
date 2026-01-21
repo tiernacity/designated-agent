@@ -164,6 +164,149 @@
       "created_at": "2026-01-21T11:00:45.346241+00:00",
       "updated_at": "2026-01-21T11:00:45.346241+00:00",
       "metadata_json": "{\"branch\":\"main\",\"commit\":\"5e5804b\",\"confidence\":95}"
+    },
+    {
+      "id": 16,
+      "change_id": "8179c2a9-f6f1-4160-8fd0-88ea2567558e",
+      "node_type": "goal",
+      "title": "Add designated-agent init command and agent spec management",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T11:29:21.894833+00:00",
+      "updated_at": "2026-01-21T11:29:21.894833+00:00",
+      "metadata_json": "{\"branch\":\"feat/init-and-agents\",\"confidence\":85,\"prompt\":\"That root goal will take several iterations to achieve. For now, we have a new intermediate goal - functionality to bootstrap a repo to work with designated-agent. We need to some scoping and requirements discussion first - so that you have a reference for what we are working towards. Let's capture in broad terms what this tool will do, and for now - put that in a _DESIGN.md file for reference.\\n\\nIn this repo, we are using a tool called deciduous. I like it a lot and have taken some inspiration from it. I find it's very good for capturing work in progress while developing, good as a \\\"working memory\\\" of decisions and goals, etc. What it *doesn't* explicitly help with - is information about the current and intended state of the codebase being worked on. Essentially I want to think about:\\n- helping claude code to find, use and maintain design documentation for a codebase\\n- helping claude use specialised sub-agents when working with parts of the codebase (packages, modules, directories)\\n- helping provide context to these sub-agents when: a) designing, b) implementing and c) reviewing code\\n- helping the user to inspect, manage/update all of the above using claude code... informed by the specific needs of their codebase\\n\\nI want to use the filesystem as the repository of this information (not a database). Files that designated-agent works with will be structured and can use toml. Files that are used by, or generated for, agents can be markdown. I anticipate there will a requirement to render markdown templates with information from toml files, but we will see when we get to that part.\\n\\nThe CLI should offer comprehensive \\\"help\\\" information when requested, so that claude code can discover the functionality it needs. My expectation is that all designated-agent working files will be committed to the repository - so that a user has visiblity and they can migrate away from using designated-agent if they wish. We are helping the user to manage design documentation and agent context/instructions for their codebase.\\n\\nWe will want to inform claude about how to use designated-agent, in the user's CLAUDE.md file. deciduous does this by writing instructions into the file. It also installs slash commands for the user - and we may want to do the same. We will see.\\n\\nI'm taking fairly strong inspiration from the deciduous github repo - to work with the deciduous codebase itself, an agents.toml file is used to identify parts of the codebase and specialise agents to work with those. `deciduous init` does the same, apparently to encourage users along the same path.\\n\\nLet's start simple:\\n- I want a `designated-agent init` command\\n- The command creates a file `.designated-agent/agents.toml`\\n- The file will maintain a list of specs, one for each type of sub-agent\\n\\nEach spec will have:\\n- a name\\n- an array of pathspecs. Files that match one of the paths are relevant to the spec\\n- for now, a single \\\"instruction\\\" attribute. A string that will be presented to sub-agents.\\n\\nWe will not yet build support for working with sub-agents. Let's just build out the file and the CLI for working with it:\\n- `designated-agent list` will list the agent specs\\n- `... add` will add a new one by name\\n- `... remove` will remove by name\\n- `... show <name>` will output a full spec\\n- `... instruct <name>` will overwrite the instruction\\n- `... paths <name>` will overwrite the paths array\"}"
+    },
+    {
+      "id": 17,
+      "change_id": "37acb811-791e-4293-b9e8-a105dace8a44",
+      "node_type": "action",
+      "title": "Created _DESIGN.md with vision and current scope",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T11:29:45.021268+00:00",
+      "updated_at": "2026-01-21T11:29:45.021268+00:00",
+      "metadata_json": "{\"branch\":\"feat/init-and-agents\",\"confidence\":90,\"files\":[\"_DESIGN.md\"]}"
+    },
+    {
+      "id": 18,
+      "change_id": "0b8e7689-7207-42c4-a9c0-7cccfcb4aadf",
+      "node_type": "decision",
+      "title": "Input formats for instruct and paths commands",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T11:31:46.744715+00:00",
+      "updated_at": "2026-01-21T11:31:46.744715+00:00",
+      "metadata_json": "{\"branch\":\"feat/init-and-agents\",\"confidence\":90}"
+    },
+    {
+      "id": 19,
+      "change_id": "f1313fd0-3cdc-46d6-9e3c-c8809a98f514",
+      "node_type": "outcome",
+      "title": "instruct: arg or stdin; paths: multiple args; init: idempotent",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T11:31:51.315105+00:00",
+      "updated_at": "2026-01-21T11:31:51.315105+00:00",
+      "metadata_json": "{\"branch\":\"feat/init-and-agents\",\"confidence\":95}"
+    },
+    {
+      "id": 20,
+      "change_id": "f8e59854-6316-4352-9279-ab29193fd90e",
+      "node_type": "decision",
+      "title": "Choose TOML library for Deno",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T11:32:40.497978+00:00",
+      "updated_at": "2026-01-21T11:32:40.497978+00:00",
+      "metadata_json": "{\"branch\":\"feat/init-and-agents\",\"confidence\":85}"
+    },
+    {
+      "id": 21,
+      "change_id": "be8b3c4d-f181-4c6c-b1c4-1ebf7ee7d3b0",
+      "node_type": "option",
+      "title": "@std/toml from Deno standard library",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T11:34:33.851148+00:00",
+      "updated_at": "2026-01-21T11:34:33.851148+00:00",
+      "metadata_json": "{\"branch\":\"feat/init-and-agents\",\"confidence\":95}"
+    },
+    {
+      "id": 22,
+      "change_id": "c2ae1daa-8507-45ca-93d5-f605baf9c44e",
+      "node_type": "outcome",
+      "title": "Selected @std/toml - official, maintained, no alternatives needed",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T11:34:38.437853+00:00",
+      "updated_at": "2026-01-21T11:34:38.437853+00:00",
+      "metadata_json": "{\"branch\":\"feat/init-and-agents\",\"confidence\":95}"
+    },
+    {
+      "id": 23,
+      "change_id": "167b8646-9cba-40bc-a130-358427deab58",
+      "node_type": "decision",
+      "title": "Choose testing approach for unit tests and CLI tests",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T11:35:13.292065+00:00",
+      "updated_at": "2026-01-21T11:35:13.292065+00:00",
+      "metadata_json": "{\"branch\":\"feat/init-and-agents\",\"confidence\":85}"
+    },
+    {
+      "id": 24,
+      "change_id": "b710ff71-5199-4295-a50e-fae60a13740e",
+      "node_type": "outcome",
+      "title": "Use Deno built-in testing: Deno.test, @std/assert, @std/testing. CLI tests via Deno.Command",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T11:37:47.360851+00:00",
+      "updated_at": "2026-01-21T11:37:47.360851+00:00",
+      "metadata_json": "{\"branch\":\"feat/init-and-agents\",\"confidence\":95}"
+    },
+    {
+      "id": 25,
+      "change_id": "63e05ce4-a77c-4411-b4e0-b4e41f472f0b",
+      "node_type": "decision",
+      "title": "Codebase structure for testability",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T11:37:47.507062+00:00",
+      "updated_at": "2026-01-21T11:37:47.507062+00:00",
+      "metadata_json": "{\"branch\":\"feat/init-and-agents\",\"confidence\":90}"
+    },
+    {
+      "id": 26,
+      "change_id": "64d10927-1e02-4946-a51a-78ca7e70cef0",
+      "node_type": "outcome",
+      "title": "Separate core logic (src/agents.ts) from CLI commands (src/commands/). Co-locate unit tests, integration tests in tests/",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T11:37:53.333490+00:00",
+      "updated_at": "2026-01-21T11:37:53.333490+00:00",
+      "metadata_json": "{\"branch\":\"feat/init-and-agents\",\"confidence\":95}"
+    },
+    {
+      "id": 27,
+      "change_id": "afc02a9a-1dc4-4820-9908-151ac5c93cb2",
+      "node_type": "action",
+      "title": "Implementing agent specs: core logic and CLI commands",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T11:40:07.142948+00:00",
+      "updated_at": "2026-01-21T11:40:07.142948+00:00",
+      "metadata_json": "{\"branch\":\"feat/init-and-agents\",\"confidence\":85}"
+    },
+    {
+      "id": 28,
+      "change_id": "44d382cc-fc49-47df-a04c-acb4153df44d",
+      "node_type": "action",
+      "title": "Committed _DESIGN.md",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T11:40:18.687931+00:00",
+      "updated_at": "2026-01-21T11:40:18.687931+00:00",
+      "metadata_json": "{\"branch\":\"feat/init-and-agents\",\"commit\":\"0df12d2\",\"confidence\":95}"
     }
   ],
   "edges": [
@@ -342,6 +485,149 @@
       "weight": 1.0,
       "rationale": "Commit captures implementation",
       "created_at": "2026-01-21T11:00:49.137842+00:00"
+    },
+    {
+      "id": 17,
+      "from_node_id": 1,
+      "to_node_id": 16,
+      "from_change_id": "24eb49b1-cfee-4f5f-8a97-697c2e533778",
+      "to_change_id": "8179c2a9-f6f1-4160-8fd0-88ea2567558e",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Intermediate milestone toward full CLI functionality",
+      "created_at": "2026-01-21T11:29:25.908593+00:00"
+    },
+    {
+      "id": 18,
+      "from_node_id": 16,
+      "to_node_id": 17,
+      "from_change_id": "8179c2a9-f6f1-4160-8fd0-88ea2567558e",
+      "to_change_id": "37acb811-791e-4293-b9e8-a105dace8a44",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Design document captures requirements",
+      "created_at": "2026-01-21T11:29:48.082640+00:00"
+    },
+    {
+      "id": 19,
+      "from_node_id": 16,
+      "to_node_id": 18,
+      "from_change_id": "8179c2a9-f6f1-4160-8fd0-88ea2567558e",
+      "to_change_id": "0b8e7689-7207-42c4-a9c0-7cccfcb4aadf",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Design clarification needed",
+      "created_at": "2026-01-21T11:31:51.408459+00:00"
+    },
+    {
+      "id": 20,
+      "from_node_id": 18,
+      "to_node_id": 19,
+      "from_change_id": "0b8e7689-7207-42c4-a9c0-7cccfcb4aadf",
+      "to_change_id": "f1313fd0-3cdc-46d6-9e3c-c8809a98f514",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Decision resolved",
+      "created_at": "2026-01-21T11:31:54.433145+00:00"
+    },
+    {
+      "id": 21,
+      "from_node_id": 20,
+      "to_node_id": 21,
+      "from_change_id": "f8e59854-6316-4352-9279-ab29193fd90e",
+      "to_change_id": "be8b3c4d-f181-4c6c-b1c4-1ebf7ee7d3b0",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Standard library option",
+      "created_at": "2026-01-21T11:34:38.412338+00:00"
+    },
+    {
+      "id": 22,
+      "from_node_id": 20,
+      "to_node_id": 22,
+      "from_change_id": "f8e59854-6316-4352-9279-ab29193fd90e",
+      "to_change_id": "c2ae1daa-8507-45ca-93d5-f605baf9c44e",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Decision resolved",
+      "created_at": "2026-01-21T11:34:42.116775+00:00"
+    },
+    {
+      "id": 23,
+      "from_node_id": 16,
+      "to_node_id": 20,
+      "from_change_id": "8179c2a9-f6f1-4160-8fd0-88ea2567558e",
+      "to_change_id": "f8e59854-6316-4352-9279-ab29193fd90e",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Implementation dependency",
+      "created_at": "2026-01-21T11:34:42.138421+00:00"
+    },
+    {
+      "id": 24,
+      "from_node_id": 23,
+      "to_node_id": 24,
+      "from_change_id": "167b8646-9cba-40bc-a130-358427deab58",
+      "to_change_id": "b710ff71-5199-4295-a50e-fae60a13740e",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Decision resolved",
+      "created_at": "2026-01-21T11:37:53.462206+00:00"
+    },
+    {
+      "id": 25,
+      "from_node_id": 16,
+      "to_node_id": 23,
+      "from_change_id": "8179c2a9-f6f1-4160-8fd0-88ea2567558e",
+      "to_change_id": "167b8646-9cba-40bc-a130-358427deab58",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Testing approach for this milestone",
+      "created_at": "2026-01-21T11:37:53.481836+00:00"
+    },
+    {
+      "id": 26,
+      "from_node_id": 16,
+      "to_node_id": 25,
+      "from_change_id": "8179c2a9-f6f1-4160-8fd0-88ea2567558e",
+      "to_change_id": "63e05ce4-a77c-4411-b4e0-b4e41f472f0b",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Structure decision for implementation",
+      "created_at": "2026-01-21T11:37:53.501376+00:00"
+    },
+    {
+      "id": 27,
+      "from_node_id": 25,
+      "to_node_id": 26,
+      "from_change_id": "63e05ce4-a77c-4411-b4e0-b4e41f472f0b",
+      "to_change_id": "64d10927-1e02-4946-a51a-78ca7e70cef0",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Decision resolved",
+      "created_at": "2026-01-21T11:37:53.520815+00:00"
+    },
+    {
+      "id": 28,
+      "from_node_id": 16,
+      "to_node_id": 27,
+      "from_change_id": "8179c2a9-f6f1-4160-8fd0-88ea2567558e",
+      "to_change_id": "afc02a9a-1dc4-4820-9908-151ac5c93cb2",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Implementation work for milestone",
+      "created_at": "2026-01-21T11:40:07.188779+00:00"
+    },
+    {
+      "id": 29,
+      "from_node_id": 27,
+      "to_node_id": 28,
+      "from_change_id": "afc02a9a-1dc4-4820-9908-151ac5c93cb2",
+      "to_change_id": "44d382cc-fc49-47df-a04c-acb4153df44d",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Commit captured",
+      "created_at": "2026-01-21T11:40:18.731658+00:00"
     }
   ]
 }

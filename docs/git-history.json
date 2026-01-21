@@ -1,5 +1,13 @@
 [
   {
+    "hash": "0df12d207c500c95c0f7c61589c8af7a220e357f",
+    "short_hash": "0df12d2",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T11:40:13Z",
+    "message": "docs: add _DESIGN.md with agent specs vision and scope\n\nDocuments the current implementation scope for agent specs including:\n- CLI commands (init, list, add, remove, show, instruct, paths)\n- File structure (.designated-agent/agents.toml)\n- Codebase organization (core logic vs CLI commands)\n- Testing approach (Deno built-in testing)\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 1
+  },
+  {
     "hash": "5e5804ba3ed07bd0670b5100fa60b0b380573601",
     "short_hash": "5e5804b",
     "author": "Chris Tierney",

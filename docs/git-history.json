@@ -1,5 +1,13 @@
 [
   {
+    "hash": "2284e926e96acd2e1d2e0a5433975cf8cff39822",
+    "short_hash": "2284e92",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T19:09:47Z",
+    "message": "feat: add integrate/deintegrate commands, enhance rules file\n\n- Add `designated-agent integrate` to create .claude/rules/designated-agent.md\n- Add `designated-agent deintegrate` to remove it\n- Remove claude rules creation from `init` (separation of concerns)\n- Rewrite rules file with comprehensive CLI-focused instructions:\n  - Getting help, managing agents, writing instructions\n  - Healthcheck, finding agents, using Task agents\n  - All commands use full `designated-agent` name\n- Install task now creates both `da` and `designated-agent` binaries\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 9
+  },
+  {
     "hash": "e5fbcac212f8896b5c7f71d48154b7f36b8b15eb",
     "short_hash": "e5fbcac",
     "author": "Chris Tierney",

@@ -14,7 +14,12 @@ export const addCommand = new Command()
     "-n, --name <name:string>",
     "Short name for the agent (defaults to directory name)",
   )
-  .action(async (options: { name?: string }, dir: string) => {
+  .option(
+    "-p, --path <path:string>",
+    "Glob pattern for files to include (can be specified multiple times)",
+    { collect: true },
+  )
+  .action(async (options: { name?: string; path?: string[] }, dir: string) => {
     // Validate it's a directory path, not a file
     if (dir.endsWith(".md") || dir.includes(".")) {
       const isDir = await isDirectory(dir);
@@ -36,6 +41,9 @@ export const addCommand = new Command()
     // Use directory path as name if not provided
     const name = options.name ?? normalizedDir;
 
+    // Use provided paths or default to glob matching all files in directory
+    const paths = options.path ?? [`${normalizedDir}/**/*`];
+
     // Create directory if it doesn't exist
     await Deno.mkdir(normalizedDir, { recursive: true });
 
@@ -43,9 +51,10 @@ export const addCommand = new Command()
     await Deno.writeTextFile(instructionPath, "");
 
     const specs = await readAgentsFile();
-    const updated = addAgent(specs, name, instructionPath);
+    const updated = addAgent(specs, name, instructionPath, paths);
     await writeAgentsFile(updated);
 
     console.log(`Added agent '${name}'`);
     console.log(`Created: ${instructionPath}`);
+    console.log(`Paths: ${paths.join(", ")}`);
   });

@@ -153,7 +153,7 @@ Deno.test("show - displays agent details", async () => {
     assertEquals(showResult.code, 0);
     assertStringIncludes(showResult.stdout, "Name: test-agent");
     assertStringIncludes(showResult.stdout, "Instruction: test-agent/AGENT.md");
-    assertStringIncludes(showResult.stdout, "Paths: (none)");
+    assertStringIncludes(showResult.stdout, "Paths: test-agent/**/*");
   } finally {
     await Deno.remove(tempDir, { recursive: true });
   }

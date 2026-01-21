@@ -35,11 +35,12 @@ export function addAgent(
   specs: AgentSpec[],
   name: string,
   instruction: string,
+  paths: string[] = [],
 ): AgentSpec[] {
   if (specs.some((s) => s.name === name)) {
     throw new Error(`Agent '${name}' already exists`);
   }
-  return [...specs, { name, instruction, paths: [] }];
+  return [...specs, { name, instruction, paths }];
 }
 
 /** Remove an agent spec by name */

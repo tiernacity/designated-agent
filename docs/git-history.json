@@ -1,5 +1,53 @@
 [
   {
+    "hash": "0b88e9a4925eb8c53f860d19758b6ed2591ee8c4",
+    "short_hash": "0b88e9a",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T23:35:58Z",
+    "message": "feat: add --update flag to init and integrate commands\n\nWhen bundled files (templates, rules) get out of date, users can now\nupdate them without manually deleting files:\n\n- `da init --update` updates instruction-template.md\n- `da integrate --update` updates claude-rules.md and da-check.md\n\nThe agents.toml file is never overwritten as it contains user data.\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 3
+  },
+  {
+    "hash": "9523de77f1fb79263764932d1dfd0cbd68b8d8fe",
+    "short_hash": "9523de7",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T22:36:25Z",
+    "message": "refactor: move /da-check slash command to separate file\n\n- Create templates/commands/da-check.md for the slash command\n- Remove slash command section from templates/claude-rules.md\n- Update integrate to create both .claude/rules/ and .claude/commands/\n- Update deintegrate to remove both files\n- Add DA_CHECK_COMMAND_FILE config constant\n- Add initDaCheckCommandFile and removeDaCheckCommandFile functions\n- Update deno.json compile task to include command template\n- Update tests to verify both files are created/removed\n\nSlash commands in their own files is cleaner and follows Claude Code patterns.\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 10
+  },
+  {
+    "hash": "6d21d4ebbf16d45a3d3fb5ff94a571d539af48ce",
+    "short_hash": "6d21d4e",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T22:24:35Z",
+    "message": "feat: add user-friendly guidance to default healthcheck output\n\nHealthcheck now provides helpful guidance for both audiences:\n\n- User mode (default): Advisory tone with symbols (✗ ⚠ ℹ)\n  \"ERRORS - address these now to ensure the system functions\"\n  \"WARNINGS - consider addressing these for better results\"\n  \"INFO - suggestions for improvement\"\n\n- Agent mode (--agent-guidance): Directive tone for Claude\n  \"You MUST stop...\" / \"You should warn/inform the user...\"\n  \"Offer to help by...\" / \"Ask the user...\"\n\nSame issues, different rendering for different audiences.\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 4
+  },
+  {
+    "hash": "f01bbcb730776c359c1b1980788c666964603122",
+    "short_hash": "f01bbcb",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T22:19:26Z",
+    "message": "feat: add /da-check slash command with Claude-actionable healthcheck guidance\n\n- Add /da-check slash command to claude-rules.md template\n- Rewrite --agent-guidance output to provide specific Claude instructions\n- Each issue type now includes \"You should tell/warn/inform the user\" text\n- Include \"Offer to help by\" action suggestions for each issue\n- Add re-run instruction at the end of guidance output\n- Healthy state outputs \"The designated agent system is healthy.\"\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 4
+  },
+  {
+    "hash": "e7b38084561b0537ba0bb520d9ff9e82d4df7061",
+    "short_hash": "e7b3808",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T22:07:32Z",
+    "message": "feat: add info severity level and enhance healthcheck\n\n- Add \"info\" severity level for informational messages\n- Detect empty reading list files (warning)\n- Detect agents without required_reading configured (info)\n- Healthcheck output now shows distinct sections: ERRORS, WARNINGS, INFO\n- Only errors cause exit code 1; warnings and info exit 0\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 5
+  },
+  {
+    "hash": "9ae2526c97be20853b3df07bfe7435bffe238328",
+    "short_hash": "9ae2526",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T21:59:52Z",
+    "message": "feat: add required_reading field and reading command\n\nAdd support for specifying required reading files that agents must read\nbefore starting work. This enables providing background context, design\ndocuments, and constraints to task agents.\n\nChanges:\n- Add required_reading field to AgentSpec (array of file paths)\n- Add `reading` command to set reading list: `da reading <name> [files...]`\n- Update `list` command to show reading count\n- Update `show` command to display full reading list\n- Update `agent instruct` to include prominent REQUIRED READING section\n- Enhance healthcheck with severity levels:\n  - ERRORS (exit 1): missing AGENT.md, missing reading files\n  - WARNINGS (exit 0): empty files, orphans, oversized files\n- Add MAX_READING_LIST_CHARS config (32000 chars accumulated per agent)\n- Update tests (55 total, all passing)\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 14
+  },
+  {
     "hash": "fd3438692dc167b8d7c1153b2b3776e9b6d4d059",
     "short_hash": "fd34386",
     "author": "Chris Tierney",

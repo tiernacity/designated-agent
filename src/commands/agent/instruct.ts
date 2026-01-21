@@ -15,7 +15,12 @@ export const agentInstructCommand = new Command()
     const agent = getAgent(specs, name);
     const instruction = await readInstructionFile(agent.instruction);
     const template = await readTemplateFile();
-    const vars = buildTemplateVars(agent.name, instruction, agent.paths);
+    const vars = buildTemplateVars(
+      agent.name,
+      instruction,
+      agent.paths,
+      agent.required_reading,
+    );
     const output = renderTemplate(template, vars);
     console.log(output);
   });

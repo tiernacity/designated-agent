@@ -14,4 +14,11 @@ export const showCommand = new Command()
     console.log(
       `Paths: ${agent.paths.length > 0 ? agent.paths.join(", ") : "(none)"}`,
     );
+    console.log(
+      `Required Reading: ${
+        agent.required_reading.length > 0
+          ? agent.required_reading.join(", ")
+          : "(none)"
+      }`,
+    );
   });

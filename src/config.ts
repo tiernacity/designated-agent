@@ -15,8 +15,18 @@ export const INSTRUCTION_GLOB_PATTERN = `**/${INSTRUCTION_FILENAME}`;
  */
 export const MAX_INSTRUCTION_CHARS = 8000;
 
+/**
+ * Maximum total character count for an agent's required reading files.
+ * Sub-agents have constrained context, so we allow more space for design
+ * information and constraints (~8000 tokens at 4 chars/token).
+ */
+export const MAX_READING_LIST_CHARS = 32000;
+
 /** Path to template file in user's project */
 export const TEMPLATE_FILE = ".designated-agent/instruction-template.md";
 
 /** Path to Claude rules file in user's project */
 export const CLAUDE_RULES_FILE = ".claude/rules/designated-agent.md";
+
+/** Path to da-check command file in user's project */
+export const DA_CHECK_COMMAND_FILE = ".claude/commands/da-check.md";

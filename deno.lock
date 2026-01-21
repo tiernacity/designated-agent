@@ -67,6 +67,19 @@
       ]
     }
   },
+  "remote": {
+    "https://deno.land/x/eta@v3.5.0/src/compile-string.ts": "ee1de98e5349dc70652e944316cb7fe1d32fd4065fef323b9e6e78db65d3e20c",
+    "https://deno.land/x/eta@v3.5.0/src/compile.ts": "6e519d6341664d552da844bb8356e818d3b644b59070fb6a918b8fed0f5e0e6c",
+    "https://deno.land/x/eta@v3.5.0/src/config.ts": "5b13139a94c07a13d9467712d754fb02f6b5245d30c0bab792f79b22277d4da8",
+    "https://deno.land/x/eta@v3.5.0/src/core.ts": "79ca3d073fde31f3d38f09048c9da7519c688563d48e05e014d85db26d9d7402",
+    "https://deno.land/x/eta@v3.5.0/src/err.ts": "7354a040b6aa49650d564c1f9791d9efe67499c1772632472f1cb91e93eb3af0",
+    "https://deno.land/x/eta@v3.5.0/src/file-handling.ts": "eeabf27135ec1fa1b513cafc61dc0ef6fbe385b0c10004d250f514e718469b6a",
+    "https://deno.land/x/eta@v3.5.0/src/index.ts": "d2bacfd6fc5ab8f41fc2802e2191863b5c630256648b0d2e8a2962412d63b1ac",
+    "https://deno.land/x/eta@v3.5.0/src/parse.ts": "a029cc6b95e8c1393f1f4d25f107f770e6ab41b8dbb820e2c26f6808b8ef74a5",
+    "https://deno.land/x/eta@v3.5.0/src/render.ts": "e63acccd1b3a0dfcf67c712c172f8175e71d30f0d3c6a07f2f7555e52f7b6cf1",
+    "https://deno.land/x/eta@v3.5.0/src/storage.ts": "c40bd31cdd6f1218c86f70067282709e2f2c7fa7eea67547be950e1ed5d4bd4c",
+    "https://deno.land/x/eta@v3.5.0/src/utils.ts": "8e651cf1f30dfc90de15242079b7dd1a6f53789c5c8d65e1280cf15381847937"
+  },
   "workspace": {
     "dependencies": [
       "jsr:@cliffy/command@1.0.0-rc.7",

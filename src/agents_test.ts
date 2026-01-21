@@ -10,6 +10,7 @@ import {
   removeAgent,
   stringifyAgentsToml,
   updatePaths,
+  updateReadingList,
 } from "./agents.ts";
 
 // parseAgentsToml tests
@@ -31,6 +32,24 @@ paths = ["src/"]
     name: "test",
     instruction: "src/AGENT.md",
     paths: ["src/"],
+    required_reading: [],
+  }]);
+});
+
+Deno.test("parseAgentsToml - agent with required_reading", () => {
+  const toml = `
+[[agents]]
+name = "test"
+instruction = "src/AGENT.md"
+paths = ["src/"]
+required_reading = ["docs/design.md", "docs/api.md"]
+`;
+  const result = parseAgentsToml(toml);
+  assertEquals(result, [{
+    name: "test",
+    instruction: "src/AGENT.md",
+    paths: ["src/"],
+    required_reading: ["docs/design.md", "docs/api.md"],
   }]);
 });
 
@@ -49,7 +68,9 @@ paths = ["b/", "c/"]
   const result = parseAgentsToml(toml);
   assertEquals(result.length, 2);
   assertEquals(result[0].name, "first");
+  assertEquals(result[0].required_reading, []);
   assertEquals(result[1].name, "second");
+  assertEquals(result[1].required_reading, []);
 });
 
 // stringifyAgentsToml tests
@@ -67,11 +88,24 @@ Deno.test("stringifyAgentsToml - array with agents", () => {
     name: "test",
     instruction: "src/AGENT.md",
     paths: ["src/"],
+    required_reading: [],
   }];
   const result = stringifyAgentsToml(specs);
   assertEquals(result.includes("[[agents]]"), true);
   assertEquals(result.includes('name = "test"'), true);
   assertEquals(result.includes('instruction = "src/AGENT.md"'), true);
+});
+
+Deno.test("stringifyAgentsToml - includes required_reading", () => {
+  const specs: AgentSpec[] = [{
+    name: "test",
+    instruction: "src/AGENT.md",
+    paths: ["src/"],
+    required_reading: ["docs/design.md"],
+  }];
+  const result = stringifyAgentsToml(specs);
+  assertEquals(result.includes("required_reading"), true);
+  assertEquals(result.includes("docs/design.md"), true);
 });
 
 // addAgent tests
@@ -83,6 +117,16 @@ Deno.test("addAgent - adds new agent", () => {
   assertEquals(result[0].name, "test");
   assertEquals(result[0].instruction, "test/AGENT.md");
   assertEquals(result[0].paths, []);
+  assertEquals(result[0].required_reading, []);
+});
+
+Deno.test("addAgent - adds agent with required_reading", () => {
+  const specs: AgentSpec[] = [];
+  const result = addAgent(specs, "test", "test/AGENT.md", ["src/**"], [
+    "docs/design.md",
+  ]);
+  assertEquals(result.length, 1);
+  assertEquals(result[0].required_reading, ["docs/design.md"]);
 });
 
 Deno.test("addAgent - throws on duplicate name", () => {
@@ -90,6 +134,7 @@ Deno.test("addAgent - throws on duplicate name", () => {
     name: "exists",
     instruction: "exists/AGENT.md",
     paths: [],
+    required_reading: [],
   }];
   assertThrows(
     () => addAgent(specs, "exists", "other/AGENT.md"),
@@ -102,8 +147,18 @@ Deno.test("addAgent - throws on duplicate name", () => {
 
 Deno.test("removeAgent - removes agent", () => {
   const specs: AgentSpec[] = [
-    { name: "keep", instruction: "keep/AGENT.md", paths: [] },
-    { name: "remove", instruction: "remove/AGENT.md", paths: [] },
+    {
+      name: "keep",
+      instruction: "keep/AGENT.md",
+      paths: [],
+      required_reading: [],
+    },
+    {
+      name: "remove",
+      instruction: "remove/AGENT.md",
+      paths: [],
+      required_reading: [],
+    },
   ];
   const result = removeAgent(specs, "remove");
   assertEquals(result.length, 1);
@@ -123,7 +178,12 @@ Deno.test("removeAgent - throws if not found", () => {
 
 Deno.test("getAgent - returns agent", () => {
   const specs: AgentSpec[] = [
-    { name: "target", instruction: "target/AGENT.md", paths: ["path/"] },
+    {
+      name: "target",
+      instruction: "target/AGENT.md",
+      paths: ["path/"],
+      required_reading: [],
+    },
   ];
   const result = getAgent(specs, "target");
   assertEquals(result.name, "target");
@@ -147,6 +207,7 @@ Deno.test("updatePaths - updates paths", () => {
     name: "agent",
     instruction: "agent/AGENT.md",
     paths: ["old/"],
+    required_reading: [],
   }];
   const result = updatePaths(specs, "agent", ["new/", "paths/"]);
   assertEquals(result[0].paths, ["new/", "paths/"]);
@@ -156,6 +217,42 @@ Deno.test("updatePaths - throws if not found", () => {
   const specs: AgentSpec[] = [];
   assertThrows(
     () => updatePaths(specs, "missing", []),
+    Error,
+    "Agent 'missing' not found",
+  );
+});
+
+// updateReadingList tests
+
+Deno.test("updateReadingList - updates reading list", () => {
+  const specs: AgentSpec[] = [{
+    name: "agent",
+    instruction: "agent/AGENT.md",
+    paths: ["src/"],
+    required_reading: [],
+  }];
+  const result = updateReadingList(specs, "agent", [
+    "docs/design.md",
+    "docs/api.md",
+  ]);
+  assertEquals(result[0].required_reading, ["docs/design.md", "docs/api.md"]);
+});
+
+Deno.test("updateReadingList - clears reading list", () => {
+  const specs: AgentSpec[] = [{
+    name: "agent",
+    instruction: "agent/AGENT.md",
+    paths: ["src/"],
+    required_reading: ["docs/old.md"],
+  }];
+  const result = updateReadingList(specs, "agent", []);
+  assertEquals(result[0].required_reading, []);
+});
+
+Deno.test("updateReadingList - throws if not found", () => {
+  const specs: AgentSpec[] = [];
+  assertThrows(
+    () => updateReadingList(specs, "missing", []),
     Error,
     "Agent 'missing' not found",
   );
@@ -217,7 +314,12 @@ Deno.test("pathMatchesGlob - handles trailing slashes in pattern", () => {
 
 Deno.test("matchAgents - returns empty for no match", () => {
   const specs: AgentSpec[] = [
-    { name: "src", instruction: "src/AGENT.md", paths: ["src/**"] },
+    {
+      name: "src",
+      instruction: "src/AGENT.md",
+      paths: ["src/**"],
+      required_reading: [],
+    },
   ];
   const result = matchAgents(specs, "other/file.ts");
   assertEquals(result.length, 0);
@@ -225,7 +327,12 @@ Deno.test("matchAgents - returns empty for no match", () => {
 
 Deno.test("matchAgents - returns single match", () => {
   const specs: AgentSpec[] = [
-    { name: "src", instruction: "src/AGENT.md", paths: ["src/**"] },
+    {
+      name: "src",
+      instruction: "src/AGENT.md",
+      paths: ["src/**"],
+      required_reading: [],
+    },
   ];
   const result = matchAgents(specs, "src/file.ts");
   assertEquals(result.length, 1);
@@ -234,11 +341,17 @@ Deno.test("matchAgents - returns single match", () => {
 
 Deno.test("matchAgents - returns multiple matches sorted by specificity", () => {
   const specs: AgentSpec[] = [
-    { name: "core", instruction: "src/AGENT.md", paths: ["src/**"] },
+    {
+      name: "core",
+      instruction: "src/AGENT.md",
+      paths: ["src/**"],
+      required_reading: [],
+    },
     {
       name: "commands",
       instruction: "src/commands/AGENT.md",
       paths: ["src/commands/**"],
+      required_reading: [],
     },
   ];
   const result = matchAgents(specs, "src/commands/init.ts");
@@ -253,6 +366,7 @@ Deno.test("matchAgents - handles multiple patterns per agent", () => {
       name: "cli",
       instruction: "cli/AGENT.md",
       paths: ["src/commands/**", "main.ts"],
+      required_reading: [],
     },
   ];
   assertEquals(matchAgents(specs, "src/commands/init.ts").length, 1);
@@ -266,11 +380,13 @@ Deno.test("matchAgents - deep hierarchy specificity", () => {
       name: "generators",
       instruction: "g/AGENT.md",
       paths: ["packages/generators/**"],
+      required_reading: [],
     },
     {
       name: "procedural",
       instruction: "p/AGENT.md",
       paths: ["packages/generators/procedural/**"],
+      required_reading: [],
     },
   ];
   const result = matchAgents(specs, "packages/generators/procedural/sketch.ts");
@@ -281,8 +397,18 @@ Deno.test("matchAgents - deep hierarchy specificity", () => {
 
 Deno.test("matchAgents - suffix pattern has low specificity", () => {
   const specs: AgentSpec[] = [
-    { name: "core", instruction: "src/AGENT.md", paths: ["src/**"] },
-    { name: "tests", instruction: "tests/AGENT.md", paths: ["**/*_test.ts"] },
+    {
+      name: "core",
+      instruction: "src/AGENT.md",
+      paths: ["src/**"],
+      required_reading: [],
+    },
+    {
+      name: "tests",
+      instruction: "tests/AGENT.md",
+      paths: ["**/*_test.ts"],
+      required_reading: [],
+    },
   ];
   const result = matchAgents(specs, "src/agents_test.ts");
   assertEquals(result.length, 2);

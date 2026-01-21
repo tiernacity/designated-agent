@@ -1,4 +1,22 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(deciduous *)",
+      "Bash(deno task:*)",
+      "Bash(deno run:*)",
+      "Bash(deno check:*)",
+      "Bash(deno test:*)",
+      "Bash(deno lint:*)",
+      "Bash(deno fmt:*)",
+      "Bash(deno install:*)",
+      "Bash(deno compile:*)",
+      "Bash(da *)",
+      "Bash(mkdir:*)",
+      "mcp__context7__resolve-library-id",
+      "mcp__context7__query-docs",
+      "WebSearch"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {

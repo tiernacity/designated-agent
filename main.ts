@@ -8,7 +8,9 @@ import { instructCommand } from "./src/commands/instruct.ts";
 import { pathsCommand } from "./src/commands/paths.ts";
 
 // Read version from deno.json
-const denoJson = JSON.parse(await Deno.readTextFile(new URL("./deno.json", import.meta.url)));
+const denoJson = JSON.parse(
+  await Deno.readTextFile(new URL("./deno.json", import.meta.url)),
+);
 const VERSION = denoJson.version;
 
 await new Command()

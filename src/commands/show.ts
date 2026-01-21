@@ -10,6 +10,8 @@ export const showCommand = new Command()
     const agent = getAgent(specs, name);
 
     console.log(`Name: ${agent.name}`);
-    console.log(`Paths: ${agent.paths.length > 0 ? agent.paths.join(", ") : "(none)"}`);
+    console.log(
+      `Paths: ${agent.paths.length > 0 ? agent.paths.join(", ") : "(none)"}`,
+    );
     console.log(`Instruction: ${agent.instruction || "(none)"}`);
   });

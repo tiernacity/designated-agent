@@ -30,7 +30,10 @@ Deno.test("init - creates .designated-agent/agents.toml", async () => {
     const result = await runCli(tempDir, ["init"]);
 
     assertEquals(result.code, 0);
-    assertStringIncludes(result.stdout, "Created .designated-agent/agents.toml");
+    assertStringIncludes(
+      result.stdout,
+      "Created .designated-agent/agents.toml",
+    );
 
     // Verify file exists
     const stat = await Deno.stat(`${tempDir}/.designated-agent/agents.toml`);
@@ -119,10 +122,16 @@ Deno.test("instruct - updates instruction (pass as argument)", async () => {
       "You are a helpful assistant",
     ]);
     assertEquals(instructResult.code, 0);
-    assertStringIncludes(instructResult.stdout, "Updated instruction for 'test-agent'");
+    assertStringIncludes(
+      instructResult.stdout,
+      "Updated instruction for 'test-agent'",
+    );
 
     const showResult = await runCli(tempDir, ["show", "test-agent"]);
-    assertStringIncludes(showResult.stdout, "Instruction: You are a helpful assistant");
+    assertStringIncludes(
+      showResult.stdout,
+      "Instruction: You are a helpful assistant",
+    );
   } finally {
     await Deno.remove(tempDir, { recursive: true });
   }

@@ -87,14 +87,18 @@ export function updatePaths(
 }
 
 /** Read agents.toml from filesystem */
-export async function readAgentsFile(basePath: string = "."): Promise<AgentSpec[]> {
+export async function readAgentsFile(
+  basePath: string = ".",
+): Promise<AgentSpec[]> {
   const filePath = `${basePath}/${AGENTS_FILE}`;
   try {
     const content = await Deno.readTextFile(filePath);
     return parseAgentsToml(content);
   } catch (error) {
     if (error instanceof Deno.errors.NotFound) {
-      throw new Error(`${AGENTS_FILE} not found. Run 'designated-agent init' first.`);
+      throw new Error(
+        `${AGENTS_FILE} not found. Run 'designated-agent init' first.`,
+      );
     }
     throw error;
   }

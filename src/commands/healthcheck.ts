@@ -5,7 +5,38 @@ import {
   readAgentsFile,
 } from "../agents.ts";
 
-function formatIssues(issues: HealthcheckIssue[]): string {
+function formatIssuesList(issues: HealthcheckIssue[]): string {
+  const lines: string[] = [];
+
+  const missingFiles = issues.filter((i) => i.type === "missing_file");
+  const emptyFiles = issues.filter((i) => i.type === "empty_file");
+  const orphanFiles = issues.filter((i) => i.type === "orphan_file");
+
+  if (missingFiles.length > 0) {
+    lines.push("Missing instruction files:");
+    for (const issue of missingFiles) {
+      lines.push(`  ${issue.path}`);
+    }
+  }
+
+  if (emptyFiles.length > 0) {
+    lines.push("Empty instruction files:");
+    for (const issue of emptyFiles) {
+      lines.push(`  ${issue.path}`);
+    }
+  }
+
+  if (orphanFiles.length > 0) {
+    lines.push("Orphan instruction files:");
+    for (const issue of orphanFiles) {
+      lines.push(`  ${issue.path}`);
+    }
+  }
+
+  return lines.join("\n");
+}
+
+function formatAgentGuidance(issues: HealthcheckIssue[]): string {
   const lines: string[] = [];
 
   const missingFiles = issues.filter((i) => i.type === "missing_file");
@@ -57,12 +88,11 @@ function formatIssues(issues: HealthcheckIssue[]): string {
   lines.push("");
 
   if (missingFiles.length > 0) {
-    // Extract directory from path for the command example
     lines.push(
       "- Create missing file: `mkdir -p <dir> && touch <dir>/AGENT.md`",
     );
     lines.push(
-      "- Remove agent with missing file: `designated-agent remove <dir>`",
+      "- Remove agent with missing file: `designated-agent remove <name>`",
     );
   }
 
@@ -85,7 +115,11 @@ function formatIssues(issues: HealthcheckIssue[]): string {
 export const healthcheckCommand = new Command()
   .name("healthcheck")
   .description("Check for missing or orphan instruction files")
-  .action(async () => {
+  .option(
+    "--agent-guidance",
+    "Include detailed guidance for AI agents to resolve issues",
+  )
+  .action(async (options: { agentGuidance?: boolean }) => {
     const specs = await readAgentsFile();
     const issues = await healthcheck(specs);
 
@@ -94,7 +128,10 @@ export const healthcheckCommand = new Command()
       Deno.exit(0);
     }
 
-    // Output issues and guidance
-    console.log(formatIssues(issues));
+    if (options.agentGuidance) {
+      console.log(formatAgentGuidance(issues));
+    } else {
+      console.log(formatIssuesList(issues));
+    }
     Deno.exit(1);
   });

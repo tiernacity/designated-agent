@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "hash": "5e5804ba3ed07bd0670b5100fa60b0b380573601",
+    "short_hash": "5e5804b",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T11:00:31Z",
+    "message": "feat: bootstrap CLI with Deno and Cliffy\n\n- Add deno.json with version 0.1.0 and Cliffy dependency\n- Add main.ts with version output (no args and --version)\n- Add GitHub Actions release workflow for cross-platform binaries\n- Update decision graph with bootstrap decisions\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 6
+  }
+]

@@ -153,6 +153,17 @@
       "created_at": "2026-01-21T10:59:29.384891+00:00",
       "updated_at": "2026-01-21T10:59:29.384891+00:00",
       "metadata_json": "{\"branch\":\"main\",\"confidence\":95}"
+    },
+    {
+      "id": 15,
+      "change_id": "99260657-b6c3-4a3d-9726-c39a21adaf97",
+      "node_type": "action",
+      "title": "Committed bootstrap CLI implementation",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T11:00:45.346241+00:00",
+      "updated_at": "2026-01-21T11:00:45.346241+00:00",
+      "metadata_json": "{\"branch\":\"main\",\"commit\":\"5e5804b\",\"confidence\":95}"
     }
   ],
   "edges": [
@@ -320,6 +331,17 @@
       "weight": 1.0,
       "rationale": "Implementation complete",
       "created_at": "2026-01-21T10:59:33.348927+00:00"
+    },
+    {
+      "id": 16,
+      "from_node_id": 14,
+      "to_node_id": 15,
+      "from_change_id": "f81e100e-c969-4421-a305-486c948090af",
+      "to_change_id": "99260657-b6c3-4a3d-9726-c39a21adaf97",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Commit captures implementation",
+      "created_at": "2026-01-21T11:00:49.137842+00:00"
     }
   ]
 }

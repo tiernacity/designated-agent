@@ -11,7 +11,7 @@ export const matchCommand = new Command()
     const results = matchAgents(specs, path);
 
     if (results.length === 0) {
-      // No output for no matches
+      console.log(`No matching agent for ${path}`);
       return;
     }
 

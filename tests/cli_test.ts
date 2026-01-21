@@ -305,7 +305,7 @@ Deno.test("match - returns empty for no match", async () => {
 
     const result = await runCli(tempDir, ["match", "other/file.ts"]);
     assertEquals(result.code, 0);
-    assertEquals(result.stdout, "");
+    assertEquals(result.stdout, "No matching agent for other/file.ts\n");
   } finally {
     await Deno.remove(tempDir, { recursive: true });
   }

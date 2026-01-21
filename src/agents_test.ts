@@ -6,7 +6,6 @@ import {
   parseAgentsToml,
   removeAgent,
   stringifyAgentsToml,
-  updateInstruction,
   updatePaths,
 } from "./agents.ts";
 
@@ -21,26 +20,28 @@ Deno.test("parseAgentsToml - single agent", () => {
   const toml = `
 [[agents]]
 name = "test"
+instruction = "src/AGENT.md"
 paths = ["src/"]
-instruction = "Test instruction"
 `;
   const result = parseAgentsToml(toml);
-  assertEquals(result, [
-    { name: "test", paths: ["src/"], instruction: "Test instruction" },
-  ]);
+  assertEquals(result, [{
+    name: "test",
+    instruction: "src/AGENT.md",
+    paths: ["src/"],
+  }]);
 });
 
 Deno.test("parseAgentsToml - multiple agents", () => {
   const toml = `
 [[agents]]
 name = "first"
+instruction = "a/AGENT.md"
 paths = ["a/"]
-instruction = "First"
 
 [[agents]]
 name = "second"
+instruction = "b/AGENT.md"
 paths = ["b/", "c/"]
-instruction = "Second"
 `;
   const result = parseAgentsToml(toml);
   assertEquals(result.length, 2);
@@ -54,35 +55,41 @@ Deno.test("stringifyAgentsToml - empty array returns comment", () => {
   const result = stringifyAgentsToml([]);
   assertEquals(
     result,
-    "# Agent specs - add agents with: designated-agent add <name>\n",
+    "# Agent specs - add agents with: designated-agent add <dir> [--name <name>]\n",
   );
 });
 
 Deno.test("stringifyAgentsToml - array with agents", () => {
-  const specs: AgentSpec[] = [
-    { name: "test", paths: ["src/"], instruction: "Test" },
-  ];
+  const specs: AgentSpec[] = [{
+    name: "test",
+    instruction: "src/AGENT.md",
+    paths: ["src/"],
+  }];
   const result = stringifyAgentsToml(specs);
-  // Verify it contains the agent data
   assertEquals(result.includes("[[agents]]"), true);
   assertEquals(result.includes('name = "test"'), true);
+  assertEquals(result.includes('instruction = "src/AGENT.md"'), true);
 });
 
 // addAgent tests
 
 Deno.test("addAgent - adds new agent", () => {
   const specs: AgentSpec[] = [];
-  const result = addAgent(specs, "new-agent");
+  const result = addAgent(specs, "test", "test/AGENT.md");
   assertEquals(result.length, 1);
-  assertEquals(result[0].name, "new-agent");
+  assertEquals(result[0].name, "test");
+  assertEquals(result[0].instruction, "test/AGENT.md");
   assertEquals(result[0].paths, []);
-  assertEquals(result[0].instruction, "");
 });
 
-Deno.test("addAgent - throws on duplicate", () => {
-  const specs: AgentSpec[] = [{ name: "exists", paths: [], instruction: "" }];
+Deno.test("addAgent - throws on duplicate name", () => {
+  const specs: AgentSpec[] = [{
+    name: "exists",
+    instruction: "exists/AGENT.md",
+    paths: [],
+  }];
   assertThrows(
-    () => addAgent(specs, "exists"),
+    () => addAgent(specs, "exists", "other/AGENT.md"),
     Error,
     "Agent 'exists' already exists",
   );
@@ -92,8 +99,8 @@ Deno.test("addAgent - throws on duplicate", () => {
 
 Deno.test("removeAgent - removes agent", () => {
   const specs: AgentSpec[] = [
-    { name: "keep", paths: [], instruction: "" },
-    { name: "remove", paths: [], instruction: "" },
+    { name: "keep", instruction: "keep/AGENT.md", paths: [] },
+    { name: "remove", instruction: "remove/AGENT.md", paths: [] },
   ];
   const result = removeAgent(specs, "remove");
   assertEquals(result.length, 1);
@@ -113,10 +120,11 @@ Deno.test("removeAgent - throws if not found", () => {
 
 Deno.test("getAgent - returns agent", () => {
   const specs: AgentSpec[] = [
-    { name: "target", paths: ["path/"], instruction: "inst" },
+    { name: "target", instruction: "target/AGENT.md", paths: ["path/"] },
   ];
   const result = getAgent(specs, "target");
   assertEquals(result.name, "target");
+  assertEquals(result.instruction, "target/AGENT.md");
   assertEquals(result.paths, ["path/"]);
 });
 
@@ -129,31 +137,14 @@ Deno.test("getAgent - throws if not found", () => {
   );
 });
 
-// updateInstruction tests
-
-Deno.test("updateInstruction - updates instruction", () => {
-  const specs: AgentSpec[] = [
-    { name: "agent", paths: [], instruction: "old" },
-  ];
-  const result = updateInstruction(specs, "agent", "new instruction");
-  assertEquals(result[0].instruction, "new instruction");
-});
-
-Deno.test("updateInstruction - throws if not found", () => {
-  const specs: AgentSpec[] = [];
-  assertThrows(
-    () => updateInstruction(specs, "missing", "text"),
-    Error,
-    "Agent 'missing' not found",
-  );
-});
-
 // updatePaths tests
 
 Deno.test("updatePaths - updates paths", () => {
-  const specs: AgentSpec[] = [
-    { name: "agent", paths: ["old/"], instruction: "" },
-  ];
+  const specs: AgentSpec[] = [{
+    name: "agent",
+    instruction: "agent/AGENT.md",
+    paths: ["old/"],
+  }];
   const result = updatePaths(specs, "agent", ["new/", "paths/"]);
   assertEquals(result[0].paths, ["new/", "paths/"]);
 });

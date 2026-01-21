@@ -10,7 +10,14 @@ interface RunResult {
 
 async function runCli(cwd: string, args: string[]): Promise<RunResult> {
   const command = new Deno.Command("deno", {
-    args: ["run", "--allow-read", "--allow-write", mainPath, ...args],
+    args: [
+      "run",
+      "--allow-read",
+      "--allow-write",
+      "--allow-run",
+      mainPath,
+      ...args,
+    ],
     cwd,
     stdout: "piped",
     stderr: "piped",
@@ -59,18 +66,60 @@ Deno.test("init - idempotent (second run says already exists)", async () => {
   }
 });
 
-Deno.test("add - adds an agent, list shows it", async () => {
+Deno.test("add - adds agent with default name from full path", async () => {
   const tempDir = await Deno.makeTempDir();
   try {
     await runCli(tempDir, ["init"]);
 
-    const addResult = await runCli(tempDir, ["add", "test-agent"]);
+    const addResult = await runCli(tempDir, ["add", "src/test-agent"]);
     assertEquals(addResult.code, 0);
-    assertStringIncludes(addResult.stdout, "Added agent 'test-agent'");
+    assertStringIncludes(addResult.stdout, "Added agent 'src/test-agent'");
+    assertStringIncludes(addResult.stdout, "Created: src/test-agent/AGENT.md");
+
+    // Verify instruction file was created
+    const stat = await Deno.stat(`${tempDir}/src/test-agent/AGENT.md`);
+    assertEquals(stat.isFile, true);
 
     const listResult = await runCli(tempDir, ["list"]);
     assertEquals(listResult.code, 0);
-    assertStringIncludes(listResult.stdout, "test-agent");
+    assertStringIncludes(listResult.stdout, "src/test-agent [src/test-agent/]");
+  } finally {
+    await Deno.remove(tempDir, { recursive: true });
+  }
+});
+
+Deno.test("add - accepts custom name with --name flag", async () => {
+  const tempDir = await Deno.makeTempDir();
+  try {
+    await runCli(tempDir, ["init"]);
+
+    const addResult = await runCli(tempDir, [
+      "add",
+      "src/agents/reviewer",
+      "--name",
+      "review",
+    ]);
+    assertEquals(addResult.code, 0);
+    assertStringIncludes(addResult.stdout, "Added agent 'review'");
+
+    const listResult = await runCli(tempDir, ["list"]);
+    assertStringIncludes(listResult.stdout, "review [src/agents/reviewer/]");
+  } finally {
+    await Deno.remove(tempDir, { recursive: true });
+  }
+});
+
+Deno.test("add - rejects file paths", async () => {
+  const tempDir = await Deno.makeTempDir();
+  try {
+    await runCli(tempDir, ["init"]);
+
+    const addResult = await runCli(tempDir, ["add", "test.md"]);
+    assertEquals(addResult.code, 1);
+    assertStringIncludes(
+      addResult.stderr,
+      "Please specify a directory path, not a file path",
+    );
   } finally {
     await Deno.remove(tempDir, { recursive: true });
   }
@@ -103,14 +152,14 @@ Deno.test("show - displays agent details", async () => {
     const showResult = await runCli(tempDir, ["show", "test-agent"]);
     assertEquals(showResult.code, 0);
     assertStringIncludes(showResult.stdout, "Name: test-agent");
+    assertStringIncludes(showResult.stdout, "Instruction: test-agent/AGENT.md");
     assertStringIncludes(showResult.stdout, "Paths: (none)");
-    assertStringIncludes(showResult.stdout, "Instruction: (none)");
   } finally {
     await Deno.remove(tempDir, { recursive: true });
   }
 });
 
-Deno.test("instruct - updates instruction (pass as argument)", async () => {
+Deno.test("instruct - writes content to AGENT.md file", async () => {
   const tempDir = await Deno.makeTempDir();
   try {
     await runCli(tempDir, ["init"]);
@@ -119,19 +168,16 @@ Deno.test("instruct - updates instruction (pass as argument)", async () => {
     const instructResult = await runCli(tempDir, [
       "instruct",
       "test-agent",
-      "You are a helpful assistant",
+      "You are a helpful assistant.",
     ]);
     assertEquals(instructResult.code, 0);
-    assertStringIncludes(
-      instructResult.stdout,
-      "Updated instruction for 'test-agent'",
-    );
+    assertStringIncludes(instructResult.stdout, "Updated test-agent/AGENT.md");
 
-    const showResult = await runCli(tempDir, ["show", "test-agent"]);
-    assertStringIncludes(
-      showResult.stdout,
-      "Instruction: You are a helpful assistant",
+    // Verify content was written
+    const content = await Deno.readTextFile(
+      `${tempDir}/test-agent/AGENT.md`,
     );
+    assertEquals(content, "You are a helpful assistant.");
   } finally {
     await Deno.remove(tempDir, { recursive: true });
   }
@@ -154,6 +200,80 @@ Deno.test("paths - updates paths", async () => {
 
     const showResult = await runCli(tempDir, ["show", "test-agent"]);
     assertStringIncludes(showResult.stdout, "Paths: src/, lib/");
+  } finally {
+    await Deno.remove(tempDir, { recursive: true });
+  }
+});
+
+// Healthcheck tests
+
+Deno.test("healthcheck - succeeds when all files present and non-empty", async () => {
+  const tempDir = await Deno.makeTempDir();
+  try {
+    await runCli(tempDir, ["init"]);
+    await runCli(tempDir, ["add", "test-agent"]);
+
+    // Write content to the instruction file
+    await Deno.writeTextFile(
+      `${tempDir}/test-agent/AGENT.md`,
+      "Some instructions",
+    );
+
+    const result = await runCli(tempDir, ["healthcheck"]);
+    assertEquals(result.code, 0);
+    assertEquals(result.stdout, "");
+  } finally {
+    await Deno.remove(tempDir, { recursive: true });
+  }
+});
+
+Deno.test("healthcheck - reports empty instruction files", async () => {
+  const tempDir = await Deno.makeTempDir();
+  try {
+    await runCli(tempDir, ["init"]);
+    await runCli(tempDir, ["add", "test-agent"]);
+    // File is created empty by add command
+
+    const result = await runCli(tempDir, ["healthcheck"]);
+    assertEquals(result.code, 1);
+    assertStringIncludes(result.stdout, "Empty instruction files");
+    assertStringIncludes(result.stdout, "test-agent/AGENT.md");
+  } finally {
+    await Deno.remove(tempDir, { recursive: true });
+  }
+});
+
+Deno.test("healthcheck - reports missing instruction files", async () => {
+  const tempDir = await Deno.makeTempDir();
+  try {
+    await runCli(tempDir, ["init"]);
+    await runCli(tempDir, ["add", "test-agent"]);
+
+    // Delete the instruction file
+    await Deno.remove(`${tempDir}/test-agent/AGENT.md`);
+
+    const result = await runCli(tempDir, ["healthcheck"]);
+    assertEquals(result.code, 1);
+    assertStringIncludes(result.stdout, "Missing instruction files");
+    assertStringIncludes(result.stdout, "test-agent/AGENT.md");
+  } finally {
+    await Deno.remove(tempDir, { recursive: true });
+  }
+});
+
+Deno.test("healthcheck - reports orphan AGENT.md files", async () => {
+  const tempDir = await Deno.makeTempDir();
+  try {
+    await runCli(tempDir, ["init"]);
+
+    // Create an orphan AGENT.md file
+    await Deno.mkdir(`${tempDir}/orphan`, { recursive: true });
+    await Deno.writeTextFile(`${tempDir}/orphan/AGENT.md`, "Orphan content");
+
+    const result = await runCli(tempDir, ["healthcheck"]);
+    assertEquals(result.code, 1);
+    assertStringIncludes(result.stdout, "Orphan instruction files");
+    assertStringIncludes(result.stdout, "orphan/AGENT.md");
   } finally {
     await Deno.remove(tempDir, { recursive: true });
   }

@@ -1,5 +1,13 @@
 [
   {
+    "hash": "e7b38084561b0537ba0bb520d9ff9e82d4df7061",
+    "short_hash": "e7b3808",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T22:07:32Z",
+    "message": "feat: add info severity level and enhance healthcheck\n\n- Add \"info\" severity level for informational messages\n- Detect empty reading list files (warning)\n- Detect agents without required_reading configured (info)\n- Healthcheck output now shows distinct sections: ERRORS, WARNINGS, INFO\n- Only errors cause exit code 1; warnings and info exit 0\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 5
+  },
+  {
     "hash": "9ae2526c97be20853b3df07bfe7435bffe238328",
     "short_hash": "9ae2526",
     "author": "Chris Tierney",

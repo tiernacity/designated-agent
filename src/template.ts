@@ -1,3 +1,4 @@
+import { Eta } from "eta";
 import {
   CLAUDE_RULES_FILE,
   DA_CHECK_COMMAND_FILE,
@@ -23,49 +24,53 @@ const BUNDLED_DA_CHECK_COMMAND_PATH = new URL(
   import.meta.url,
 );
 
-/**
- * Render a template string with variable substitution.
- * Supports: {{name}}, {{instruction}}, {{paths}}, {{paths_list}}
- */
-export function renderTemplate(
-  template: string,
-  vars: Record<string, string>,
-): string {
-  return template.replace(/\{\{(\w+)\}\}/g, (_, key) => {
-    return vars[key] ?? "";
-  });
+/** Eta template engine instance */
+const eta = new Eta({
+  // Don't auto-escape HTML - we're generating markdown
+  autoEscape: false,
+  // Use raw output by default
+  autoTrim: false,
+});
+
+/** Template data for agent instruction rendering */
+export interface TemplateData {
+  name: string;
+  instruction: string;
+  paths: string[];
+  required_reading: string[];
 }
 
 /**
- * Build template variables from agent data.
+ * Render a template string with Eta.
+ * Templates have access to the full TemplateData object via `it`.
+ *
+ * Eta syntax:
+ * - <%= it.name %> - output a value
+ * - <% if (it.condition) { %> ... <% } %> - conditionals
+ * - <% it.items.forEach(function(item) { %> ... <% }) %> - loops
+ */
+export function renderTemplate(
+  template: string,
+  data: TemplateData,
+): string {
+  return eta.renderString(template, data);
+}
+
+/**
+ * Build template data from agent data.
+ * Now passes raw data - templates handle formatting with Eta.
  */
 export function buildTemplateVars(
   name: string,
   instruction: string,
   paths: string[],
   required_reading: string[] = [],
-): Record<string, string> {
-  const hasReading = required_reading.length > 0;
+): TemplateData {
   return {
     name,
     instruction,
-    paths: paths.join(", "),
-    paths_list: paths.map((p) => `- ${p}`).join("\n"),
-    required_reading: required_reading.join(", "),
-    required_reading_list: required_reading.map((p) => `- ${p}`).join("\n"),
-    required_reading_section: hasReading
-      ? `## REQUIRED READING
-
-**You MUST read the following files before proceeding with any work:**
-
-${required_reading.map((p) => `- ${p}`).join("\n")}
-
-Read these files now. They contain essential context, design decisions, and constraints for your task.
-
----
-
-`
-      : "",
+    paths,
+    required_reading,
   };
 }
 

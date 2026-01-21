@@ -18,7 +18,9 @@ export const initCommand = new Command()
     }
 
     if (templateCreated) {
-      console.log(update ? `Updated ${TEMPLATE_FILE}` : `Created ${TEMPLATE_FILE}`);
+      console.log(
+        update ? `Updated ${TEMPLATE_FILE}` : `Created ${TEMPLATE_FILE}`,
+      );
     } else {
       console.log(`${TEMPLATE_FILE} already exists`);
     }

@@ -1022,6 +1022,160 @@
       "created_at": "2026-01-21T22:24:40.292095+00:00",
       "updated_at": "2026-01-21T22:24:40.292095+00:00",
       "metadata_json": "{\"branch\":\"feat/reading-list\",\"commit\":\"6d21d4e\",\"confidence\":95}"
+    },
+    {
+      "id": 94,
+      "change_id": "ad79840f-3a28-4788-9d0c-1c6af28bbf74",
+      "node_type": "outcome",
+      "title": "Slash command moved to separate file, integrate/deintegrate updated",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T22:36:32.059248+00:00",
+      "updated_at": "2026-01-21T22:36:32.059248+00:00",
+      "metadata_json": "{\"branch\":\"feat/reading-list\",\"commit\":\"9523de7\",\"confidence\":95}"
+    },
+    {
+      "id": 95,
+      "change_id": "cc068d61-7dfd-4c7d-a26d-3ca2e5746c75",
+      "node_type": "goal",
+      "title": "Add conditional template rendering",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T23:12:03.838806+00:00",
+      "updated_at": "2026-01-21T23:12:03.838806+00:00",
+      "metadata_json": "{\"branch\":\"feat/reading-list\",\"confidence\":70,\"prompt\":\"There's something broken about are agent instructions. We implemented reading lists, but in my test repo - task agents did not receive them. When running `da agent instruct` I see (I think) only the contents of the AGENT.md file. This is what they received. Explain to me the workflow here, when claude follows the rules file and dispatches a task.\\n\\nAlso... I looked at src/template.ts and saw some content rendered into templates that looks like it belongs in the template itself. To iterate the templates and make them more easy to inspect - it would be good to have all static content in the template files - and only render dynamic content into {{}} blocks. For instance, there is required_reading_list which looks good. But required_reading_section should be in the template itself. Please evaluate the templates for granularity - we want to be able to pick and choose templates while iterating, so their contents are useful.\"}"
+    },
+    {
+      "id": 96,
+      "change_id": "2c1ef628-f6fd-4b91-be6c-1d80e2ce25da",
+      "node_type": "decision",
+      "title": "Choose template rendering approach",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T23:12:03.940585+00:00",
+      "updated_at": "2026-01-21T23:12:03.940585+00:00",
+      "metadata_json": "{\"branch\":\"feat/reading-list\",\"confidence\":60}"
+    },
+    {
+      "id": 97,
+      "change_id": "a75624e9-2d16-424c-a93e-e6db87762e25",
+      "node_type": "option",
+      "title": "Add simple conditional syntax like {{#if var}}...{{/if}}",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T23:12:09.404138+00:00",
+      "updated_at": "2026-01-21T23:12:09.404138+00:00",
+      "metadata_json": "{\"branch\":\"feat/reading-list\",\"confidence\":70}"
+    },
+    {
+      "id": 98,
+      "change_id": "ff2c6ad4-2b16-4940-9d39-b1b5cbf4ed95",
+      "node_type": "option",
+      "title": "Use 3rd-party templating library (Handlebars, Mustache, etc.)",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T23:12:09.497985+00:00",
+      "updated_at": "2026-01-21T23:12:09.497985+00:00",
+      "metadata_json": "{\"branch\":\"feat/reading-list\",\"confidence\":60}"
+    },
+    {
+      "id": 99,
+      "change_id": "6e62da83-6b10-4ddb-b83c-5b08a65c482c",
+      "node_type": "option",
+      "title": "Keep composite section variables, document as pattern",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T23:12:09.584688+00:00",
+      "updated_at": "2026-01-21T23:12:09.584688+00:00",
+      "metadata_json": "{\"branch\":\"feat/reading-list\",\"confidence\":40}"
+    },
+    {
+      "id": 100,
+      "change_id": "a3118484-9f0f-4085-9ab3-2ab2c2d53e06",
+      "node_type": "goal",
+      "title": "Add --update flag to da init",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T23:12:22.196107+00:00",
+      "updated_at": "2026-01-21T23:12:22.196107+00:00",
+      "metadata_json": "{\"branch\":\"feat/reading-list\",\"confidence\":90,\"prompt\":\"Ahh yes. I ran `da integrate` but it's `da init` that install templates, etc. Is that it? If I manually remove the .designated-agent directory, `da init` succesfully updates the files. Can we add an option `--update` that will overwrite files if they are already present please.\"}"
+    },
+    {
+      "id": 101,
+      "change_id": "192d5a26-9a6f-4981-9fa6-088d012501b2",
+      "node_type": "action",
+      "title": "Implement --update flag for da init",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T23:12:53.009793+00:00",
+      "updated_at": "2026-01-21T23:12:53.009793+00:00",
+      "metadata_json": "{\"branch\":\"feat/reading-list\",\"confidence\":90}"
+    },
+    {
+      "id": 102,
+      "change_id": "a980f50f-2c28-4cae-b6d8-98e74c9fadb6",
+      "node_type": "outcome",
+      "title": "Implemented --update flag for init and integrate",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T23:18:12.069245+00:00",
+      "updated_at": "2026-01-21T23:18:12.069245+00:00",
+      "metadata_json": "{\"branch\":\"feat/reading-list\",\"confidence\":95}"
+    },
+    {
+      "id": 103,
+      "change_id": "60d4e73d-fd6d-464f-9d1f-9acae8f5ad38",
+      "node_type": "outcome",
+      "title": "Committed --update flag feature",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T23:36:03.430779+00:00",
+      "updated_at": "2026-01-21T23:36:03.430779+00:00",
+      "metadata_json": "{\"branch\":\"feat/reading-list\",\"commit\":\"0b88e9a\",\"confidence\":95}"
+    },
+    {
+      "id": 104,
+      "change_id": "83ce1281-53fd-44bf-9219-95ac846cfec5",
+      "node_type": "action",
+      "title": "Research template rendering libraries for Deno",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T23:38:44.355613+00:00",
+      "updated_at": "2026-01-21T23:38:44.355613+00:00",
+      "metadata_json": "{\"branch\":\"feat/reading-list\",\"confidence\":80}"
+    },
+    {
+      "id": 105,
+      "change_id": "6325cade-d910-4207-a8f4-faf6153deb26",
+      "node_type": "outcome",
+      "title": "Selected Eta - zero deps, 3.5KB, native Deno, full JS power",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T23:43:59.744095+00:00",
+      "updated_at": "2026-01-21T23:43:59.744095+00:00",
+      "metadata_json": "{\"branch\":\"feat/reading-list\",\"confidence\":95}"
+    },
+    {
+      "id": 106,
+      "change_id": "43ff391f-51e9-44a2-8197-e300bbce89c0",
+      "node_type": "action",
+      "title": "Integrate Eta template engine and enhance templates",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T23:44:30.124163+00:00",
+      "updated_at": "2026-01-21T23:44:30.124163+00:00",
+      "metadata_json": "{\"branch\":\"feat/reading-list\",\"confidence\":85}"
+    },
+    {
+      "id": 107,
+      "change_id": "ec002594-a877-46cd-8741-27ce8efbc4f0",
+      "node_type": "outcome",
+      "title": "Eta integration complete: 55 tests passing, conditionals and loops working",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T23:47:33.879061+00:00",
+      "updated_at": "2026-01-21T23:47:33.879061+00:00",
+      "metadata_json": "{\"branch\":\"feat/reading-list\",\"confidence\":95}"
     }
   ],
   "edges": [
@@ -2069,6 +2223,149 @@
       "weight": 1.0,
       "rationale": "Commit captured",
       "created_at": "2026-01-21T22:24:40.313682+00:00"
+    },
+    {
+      "id": 96,
+      "from_node_id": 95,
+      "to_node_id": 96,
+      "from_change_id": "cc068d61-7dfd-4c7d-a26d-3ca2e5746c75",
+      "to_change_id": "2c1ef628-f6fd-4b91-be6c-1d80e2ce25da",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Decision to make for goal",
+      "created_at": "2026-01-21T23:12:13.621735+00:00"
+    },
+    {
+      "id": 97,
+      "from_node_id": 96,
+      "to_node_id": 97,
+      "from_change_id": "2c1ef628-f6fd-4b91-be6c-1d80e2ce25da",
+      "to_change_id": "a75624e9-2d16-424c-a93e-e6db87762e25",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Option A",
+      "created_at": "2026-01-21T23:12:13.644808+00:00"
+    },
+    {
+      "id": 98,
+      "from_node_id": 96,
+      "to_node_id": 98,
+      "from_change_id": "2c1ef628-f6fd-4b91-be6c-1d80e2ce25da",
+      "to_change_id": "ff2c6ad4-2b16-4940-9d39-b1b5cbf4ed95",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Option B",
+      "created_at": "2026-01-21T23:12:13.666200+00:00"
+    },
+    {
+      "id": 99,
+      "from_node_id": 96,
+      "to_node_id": 99,
+      "from_change_id": "2c1ef628-f6fd-4b91-be6c-1d80e2ce25da",
+      "to_change_id": "6e62da83-6b10-4ddb-b83c-5b08a65c482c",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Option C",
+      "created_at": "2026-01-21T23:12:13.687889+00:00"
+    },
+    {
+      "id": 100,
+      "from_node_id": 95,
+      "to_node_id": 100,
+      "from_change_id": "cc068d61-7dfd-4c7d-a26d-3ca2e5746c75",
+      "to_change_id": "a3118484-9f0f-4085-9ab3-2ab2c2d53e06",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Required fix - stale templates cause reading list issue",
+      "created_at": "2026-01-21T23:12:28.306208+00:00"
+    },
+    {
+      "id": 101,
+      "from_node_id": 100,
+      "to_node_id": 101,
+      "from_change_id": "a3118484-9f0f-4085-9ab3-2ab2c2d53e06",
+      "to_change_id": "192d5a26-9a6f-4981-9fa6-088d012501b2",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Implementation",
+      "created_at": "2026-01-21T23:12:56.096832+00:00"
+    },
+    {
+      "id": 102,
+      "from_node_id": 101,
+      "to_node_id": 102,
+      "from_change_id": "192d5a26-9a6f-4981-9fa6-088d012501b2",
+      "to_change_id": "a980f50f-2c28-4cae-b6d8-98e74c9fadb6",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Implementation complete",
+      "created_at": "2026-01-21T23:18:15.710919+00:00"
+    },
+    {
+      "id": 103,
+      "from_node_id": 102,
+      "to_node_id": 103,
+      "from_change_id": "a980f50f-2c28-4cae-b6d8-98e74c9fadb6",
+      "to_change_id": "60d4e73d-fd6d-464f-9d1f-9acae8f5ad38",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Commit captured",
+      "created_at": "2026-01-21T23:36:03.456213+00:00"
+    },
+    {
+      "id": 104,
+      "from_node_id": 96,
+      "to_node_id": 105,
+      "from_change_id": "2c1ef628-f6fd-4b91-be6c-1d80e2ce25da",
+      "to_change_id": "6325cade-d910-4207-a8f4-faf6153deb26",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Decision resolved",
+      "created_at": "2026-01-21T23:43:59.768959+00:00"
+    },
+    {
+      "id": 105,
+      "from_node_id": 104,
+      "to_node_id": 105,
+      "from_change_id": "83ce1281-53fd-44bf-9219-95ac846cfec5",
+      "to_change_id": "6325cade-d910-4207-a8f4-faf6153deb26",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Research led to selection",
+      "created_at": "2026-01-21T23:43:59.874859+00:00"
+    },
+    {
+      "id": 106,
+      "from_node_id": 105,
+      "to_node_id": 106,
+      "from_change_id": "6325cade-d910-4207-a8f4-faf6153deb26",
+      "to_change_id": "43ff391f-51e9-44a2-8197-e300bbce89c0",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Implementing chosen solution",
+      "created_at": "2026-01-21T23:44:34.676395+00:00"
+    },
+    {
+      "id": 107,
+      "from_node_id": 106,
+      "to_node_id": 107,
+      "from_change_id": "43ff391f-51e9-44a2-8197-e300bbce89c0",
+      "to_change_id": "ec002594-a877-46cd-8741-27ce8efbc4f0",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Implementation complete",
+      "created_at": "2026-01-21T23:47:33.900828+00:00"
+    },
+    {
+      "id": 108,
+      "from_node_id": 98,
+      "to_node_id": 105,
+      "from_change_id": "ff2c6ad4-2b16-4940-9d39-b1b5cbf4ed95",
+      "to_change_id": "6325cade-d910-4207-a8f4-faf6153deb26",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Option selected",
+      "created_at": "2026-01-21T23:47:38.860568+00:00"
     }
   ]
 }

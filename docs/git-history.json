@@ -1,5 +1,21 @@
 [
   {
+    "hash": "0b88e9a4925eb8c53f860d19758b6ed2591ee8c4",
+    "short_hash": "0b88e9a",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T23:35:58Z",
+    "message": "feat: add --update flag to init and integrate commands\n\nWhen bundled files (templates, rules) get out of date, users can now\nupdate them without manually deleting files:\n\n- `da init --update` updates instruction-template.md\n- `da integrate --update` updates claude-rules.md and da-check.md\n\nThe agents.toml file is never overwritten as it contains user data.\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 3
+  },
+  {
+    "hash": "9523de77f1fb79263764932d1dfd0cbd68b8d8fe",
+    "short_hash": "9523de7",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T22:36:25Z",
+    "message": "refactor: move /da-check slash command to separate file\n\n- Create templates/commands/da-check.md for the slash command\n- Remove slash command section from templates/claude-rules.md\n- Update integrate to create both .claude/rules/ and .claude/commands/\n- Update deintegrate to remove both files\n- Add DA_CHECK_COMMAND_FILE config constant\n- Add initDaCheckCommandFile and removeDaCheckCommandFile functions\n- Update deno.json compile task to include command template\n- Update tests to verify both files are created/removed\n\nSlash commands in their own files is cleaner and follows Claude Code patterns.\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 10
+  },
+  {
     "hash": "6d21d4ebbf16d45a3d3fb5ff94a571d539af48ce",
     "short_hash": "6d21d4e",
     "author": "Chris Tierney",

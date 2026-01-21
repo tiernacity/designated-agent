@@ -14,13 +14,21 @@ export const integrateCommand = new Command()
     const commandCreated = await initDaCheckCommandFile(".", force);
 
     if (rulesCreated) {
-      console.log(update ? `Updated ${CLAUDE_RULES_FILE}` : `Created ${CLAUDE_RULES_FILE}`);
+      console.log(
+        update
+          ? `Updated ${CLAUDE_RULES_FILE}`
+          : `Created ${CLAUDE_RULES_FILE}`,
+      );
     } else {
       console.log(`${CLAUDE_RULES_FILE} already exists`);
     }
 
     if (commandCreated) {
-      console.log(update ? `Updated ${DA_CHECK_COMMAND_FILE}` : `Created ${DA_CHECK_COMMAND_FILE}`);
+      console.log(
+        update
+          ? `Updated ${DA_CHECK_COMMAND_FILE}`
+          : `Created ${DA_CHECK_COMMAND_FILE}`,
+      );
     } else {
       console.log(`${DA_CHECK_COMMAND_FILE} already exists`);
     }

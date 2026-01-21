@@ -14,3 +14,6 @@ export const INSTRUCTION_GLOB_PATTERN = `**/${INSTRUCTION_FILENAME}`;
  * Keeps context pollution manageable (~2000 tokens at 4 chars/token).
  */
 export const MAX_INSTRUCTION_CHARS = 8000;
+
+/** Path to template file in user's project */
+export const TEMPLATE_FILE = ".designated-agent/instruction-template.md";

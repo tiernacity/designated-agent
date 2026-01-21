@@ -7,6 +7,7 @@ import { showCommand } from "./src/commands/show.ts";
 import { instructCommand } from "./src/commands/instruct.ts";
 import { pathsCommand } from "./src/commands/paths.ts";
 import { healthcheckCommand } from "./src/commands/healthcheck.ts";
+import { agentCommand } from "./src/commands/agent.ts";
 
 // Read version from deno.json
 const denoJson = JSON.parse(
@@ -28,7 +29,8 @@ const cli = new Command()
   .command("show", showCommand)
   .command("instruct", instructCommand)
   .command("paths", pathsCommand)
-  .command("healthcheck", healthcheckCommand);
+  .command("healthcheck", healthcheckCommand)
+  .command("agent", agentCommand);
 
 try {
   await cli.parse(Deno.args);

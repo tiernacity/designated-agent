@@ -29,7 +29,9 @@ function formatIssuesList(issues: HealthcheckIssue[]): string {
   }
 
   if (oversizedFiles.length > 0) {
-    lines.push(`Oversized instruction files (>${MAX_INSTRUCTION_CHARS} chars):`);
+    lines.push(
+      `Oversized instruction files (>${MAX_INSTRUCTION_CHARS} chars):`,
+    );
     for (const issue of oversizedFiles) {
       lines.push(`  ${issue.path} (${issue.charCount} chars)`);
     }

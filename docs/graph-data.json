@@ -648,6 +648,39 @@
       "created_at": "2026-01-21T14:56:59.564663+00:00",
       "updated_at": "2026-01-21T14:56:59.564663+00:00",
       "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"commit\":\"133ccab\",\"confidence\":95}"
+    },
+    {
+      "id": 60,
+      "change_id": "908404c0-007a-4dd9-9625-def410855ade",
+      "node_type": "goal",
+      "title": "Add agent instruct command with template rendering",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T15:07:27.701791+00:00",
+      "updated_at": "2026-01-21T15:07:27.701791+00:00",
+      "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"confidence\":85,\"prompt\":\"We have some AGENT.md files and an agents.toml file listing them with shortnames. Each has pathspec/globs for files that are relevant. Now I want to prompt claude to USE these files, when working in those directories. The instruction, really, is to use task agents that will be supplied contextual information from an AGENT.md file.\\n\\nI want to ensure that agent instructions can be templated and use a consistent format. Reproducing only AGENT.md will not be enough - later, we will be adding required reading lists and maintenance instructions. So, AGENT.md will remain quite general with information about the module/directory.\\n\\nThere are a couple of tasks to implement this:\\n- add a new designated-agent command that accepts an agent name, and emits instructions by rendering a template file\\n- integrate with CLAUDE.md in a structured way, so that claude is aware of designated-agent functionality, and how/when to use it\\n\\nLet's start with the first task. `da init` should see a template file for instructions, into the `.designated-agent` directory.\\nThen let's create a new sub-command for any commands that will be used to drive agents\\n`designated-agent agent <sub-command>`\\n\\nTherefore `da instruct` will update instructions in AGENT.md files\\nAnd `da agent instruct` will render the instructions for claude to use\\n\\nWe will think of better sub-command names I'm sure. For now, let's get it working\"}"
+    },
+    {
+      "id": 61,
+      "change_id": "a0a1d00b-5461-4549-84a1-ab7a2e21799c",
+      "node_type": "action",
+      "title": "Implement da agent instruct with template system",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T15:34:59.417416+00:00",
+      "updated_at": "2026-01-21T15:34:59.417416+00:00",
+      "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"confidence\":95,\"files\":[\"src/template.ts\",\"src/commands/agent.ts\",\"src/commands/agent/instruct.ts\",\"templates/instruction-template.md\"]}"
+    },
+    {
+      "id": 62,
+      "change_id": "d0a7fc30-2413-4184-ba91-61e65c0de6e0",
+      "node_type": "outcome",
+      "title": "Template rendering implemented: init creates template file, agent instruct renders with variable substitution",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T15:35:07.254555+00:00",
+      "updated_at": "2026-01-21T15:35:07.254555+00:00",
+      "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"confidence\":95}"
     }
   ],
   "edges": [
@@ -1299,6 +1332,39 @@
       "weight": 1.0,
       "rationale": "Implementation complete",
       "created_at": "2026-01-21T14:56:59.843923+00:00"
+    },
+    {
+      "id": 60,
+      "from_node_id": 37,
+      "to_node_id": 60,
+      "from_change_id": "2888ad69-7d5f-4404-b956-ed8d2bc98af7",
+      "to_change_id": "908404c0-007a-4dd9-9625-def410855ade",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Extends file-based instructions with template rendering for Claude",
+      "created_at": "2026-01-21T15:07:33.900089+00:00"
+    },
+    {
+      "id": 61,
+      "from_node_id": 60,
+      "to_node_id": 61,
+      "from_change_id": "908404c0-007a-4dd9-9625-def410855ade",
+      "to_change_id": "a0a1d00b-5461-4549-84a1-ab7a2e21799c",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Implementation",
+      "created_at": "2026-01-21T15:35:03.616520+00:00"
+    },
+    {
+      "id": 62,
+      "from_node_id": 61,
+      "to_node_id": 62,
+      "from_change_id": "a0a1d00b-5461-4549-84a1-ab7a2e21799c",
+      "to_change_id": "d0a7fc30-2413-4184-ba91-61e65c0de6e0",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Result",
+      "created_at": "2026-01-21T15:35:10.873098+00:00"
     }
   ]
 }

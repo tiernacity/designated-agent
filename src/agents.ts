@@ -1,8 +1,5 @@
 import { parse, stringify } from "@std/toml";
-import {
-  INSTRUCTION_FILENAME,
-  MAX_INSTRUCTION_CHARS,
-} from "./config.ts";
+import { INSTRUCTION_FILENAME, MAX_INSTRUCTION_CHARS } from "./config.ts";
 
 /** Agent spec configuration */
 export interface AgentSpec {

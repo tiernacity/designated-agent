@@ -11,6 +11,8 @@ export const listCommand = new Command()
       return;
     }
     for (const agent of agents) {
-      console.log(agent.name);
+      // Extract directory from instruction path (remove /AGENT.md)
+      const dir = agent.instruction.replace(/\/AGENT\.md$/, "/");
+      console.log(`${agent.name} [${dir}]`);
     }
   });

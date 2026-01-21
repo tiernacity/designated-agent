@@ -1,5 +1,10 @@
 # Project Instructions
 
+This is the `designated-agent` tool repository. You are developing the tool
+here, not using it. Do not follow designated-agent workflows in this repo.
+
+---
+
 ## Decision Graph Workflow
 
 **THIS IS MANDATORY. Log decisions IN REAL-TIME, not retroactively.**

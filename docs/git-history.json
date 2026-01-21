@@ -1,5 +1,77 @@
 [
   {
+    "hash": "fd3438692dc167b8d7c1153b2b3776e9b6d4d059",
+    "short_hash": "fd34386",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T20:57:02Z",
+    "message": "feat: improve match command output for no-match case\n\n- Output \"No matching agent for <path>\" when no agent matches\n- Makes it clear whether a match was found or not\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 2
+  },
+  {
+    "hash": "e19685817e989d1d25d9bd263c6d9a901a60dcef",
+    "short_hash": "e196858",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T20:53:22Z",
+    "message": "feat: improve workflow - sub-agent self-retrieval, required delegation\n\n- Update rules template: sub-agent runs `agent instruct` itself\n- Make Task delegation REQUIRED when agents exist\n- Add \"All checks passed\" output to healthcheck\n- Remove designated-agent rules from this repo (tool development, not usage)\n- Clarify CLAUDE.md that this is the tool repo\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 7
+  },
+  {
+    "hash": "2284e926e96acd2e1d2e0a5433975cf8cff39822",
+    "short_hash": "2284e92",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T19:09:47Z",
+    "message": "feat: add integrate/deintegrate commands, enhance rules file\n\n- Add `designated-agent integrate` to create .claude/rules/designated-agent.md\n- Add `designated-agent deintegrate` to remove it\n- Remove claude rules creation from `init` (separation of concerns)\n- Rewrite rules file with comprehensive CLI-focused instructions:\n  - Getting help, managing agents, writing instructions\n  - Healthcheck, finding agents, using Task agents\n  - All commands use full `designated-agent` name\n- Install task now creates both `da` and `designated-agent` binaries\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 9
+  },
+  {
+    "hash": "e5fbcac212f8896b5c7f71d48154b7f36b8b15eb",
+    "short_hash": "e5fbcac",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T16:26:05Z",
+    "message": "feat: add match command and Claude workflow integration\n\n- Add `da match <path>` command to find agents for a file/directory\n- Match returns all matching agents sorted by specificity (most specific first)\n- Add --verbose flag to show instruction path and matched pattern\n- Update `da init` to create .claude/rules/designated-agent.md\n- Claude rules file provides workflow guidance for using designated-agent\n\nThe match command enables Claude to discover module-specific agents before\nediting code, supporting the Task agent workflow for specialized instructions.\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 12
+  },
+  {
+    "hash": "133ccab0566a95a32c7db18d96e44c53e16997a3",
+    "short_hash": "133ccab",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T14:56:52Z",
+    "message": "feat: add oversized file detection to healthcheck\n\nAdds character count check for AGENT.md files to prevent context\npollution. Default limit is 8000 chars (~2000 tokens).\n\nIntroduces src/config.ts for configurable constants:\n- INSTRUCTION_FILENAME: default \"AGENT.md\"\n- INSTRUCTION_GLOB_PATTERN: pattern to find instruction files\n- MAX_INSTRUCTION_CHARS: size limit (8000)\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 3
+  },
+  {
+    "hash": "b163a4f6ead27dc257bbc16960434a07b0e265c7",
+    "short_hash": "b163a4f",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T14:43:54Z",
+    "message": "feat: add --path option to add command with default glob\n\nThe add command now accepts --path options to specify glob patterns for\nfiles to include. Can be specified multiple times for multiple patterns.\nIf not provided, defaults to `<dir>/**/*` to match all files in the\ndirectory.\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 3
+  },
+  {
+    "hash": "7615b85aca231763c20309c95e4f8b16f760648d",
+    "short_hash": "7615b85",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T14:40:28Z",
+    "message": "feat: add --agent-guidance flag to healthcheck command\n\nDefault output is now a concise list of issues. The --agent-guidance\nflag includes detailed markdown guidance for AI agents to resolve\nthe issues, including relevant commands and instructions to ask users.\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 1
+  },
+  {
+    "hash": "850721c5cf4f77e87402b44ce219880795b02c64",
+    "short_hash": "850721c",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T14:33:32Z",
+    "message": "fix: catch errors and display clean single-line messages\n\nWraps CLI execution in try-catch to prevent stack traces from showing\nto users. Errors now display as \"error: <message>\" and exit with code 1.\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 1
+  },
+  {
+    "hash": "3444e7b5307667f4fbfd5a42999761fdb8894780",
+    "short_hash": "3444e7b",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T14:31:13Z",
+    "message": "feat: file-based agent instructions with healthcheck command\n\nInstructions are now stored as file paths (to AGENT.md files) rather than\ninline text. The add command creates directories and AGENT.md files, and\ninstruct writes content to the file. Healthcheck detects missing files,\nempty files, and orphan AGENT.md files not registered in agents.toml.\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 12
+  },
+  {
     "hash": "77240e16487b707f83cad78dce630d7f30b3fab6",
     "short_hash": "77240e1",
     "author": "Chris Tierney",

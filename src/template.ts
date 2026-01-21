@@ -1,0 +1,160 @@
+import { CLAUDE_RULES_FILE, TEMPLATE_FILE } from "./config.ts";
+import { AGENTS_DIR } from "./agents.ts";
+
+/** Path to bundled template file relative to this module */
+const BUNDLED_TEMPLATE_PATH = new URL(
+  "../templates/instruction-template.md",
+  import.meta.url,
+);
+
+/** Path to bundled Claude rules file relative to this module */
+const BUNDLED_CLAUDE_RULES_PATH = new URL(
+  "../templates/claude-rules.md",
+  import.meta.url,
+);
+
+/**
+ * Render a template string with variable substitution.
+ * Supports: {{name}}, {{instruction}}, {{paths}}, {{paths_list}}
+ */
+export function renderTemplate(
+  template: string,
+  vars: Record<string, string>,
+): string {
+  return template.replace(/\{\{(\w+)\}\}/g, (_, key) => {
+    return vars[key] ?? "";
+  });
+}
+
+/**
+ * Build template variables from agent data.
+ */
+export function buildTemplateVars(
+  name: string,
+  instruction: string,
+  paths: string[],
+): Record<string, string> {
+  return {
+    name,
+    instruction,
+    paths: paths.join(", "),
+    paths_list: paths.map((p) => `- ${p}`).join("\n"),
+  };
+}
+
+/**
+ * Read template file from filesystem.
+ * Throws if file doesn't exist.
+ */
+export async function readTemplateFile(
+  basePath: string = ".",
+): Promise<string> {
+  const filePath = `${basePath}/${TEMPLATE_FILE}`;
+  try {
+    return await Deno.readTextFile(filePath);
+  } catch (error) {
+    if (error instanceof Deno.errors.NotFound) {
+      throw new Error(
+        `${TEMPLATE_FILE} not found. Run 'designated-agent init' first.`,
+      );
+    }
+    throw error;
+  }
+}
+
+/**
+ * Read the bundled template from this package.
+ */
+async function readBundledTemplate(): Promise<string> {
+  return await Deno.readTextFile(BUNDLED_TEMPLATE_PATH);
+}
+
+/**
+ * Read the bundled Claude rules from this package.
+ */
+async function readBundledClaudeRules(): Promise<string> {
+  return await Deno.readTextFile(BUNDLED_CLAUDE_RULES_PATH);
+}
+
+/**
+ * Initialize template file by copying from bundled template (idempotent).
+ * Returns true if file was created, false if it already existed.
+ */
+export async function initTemplateFile(
+  basePath: string = ".",
+): Promise<boolean> {
+  const dirPath = `${basePath}/${AGENTS_DIR}`;
+  const filePath = `${basePath}/${TEMPLATE_FILE}`;
+
+  try {
+    await Deno.mkdir(dirPath, { recursive: true });
+  } catch (error) {
+    if (!(error instanceof Deno.errors.AlreadyExists)) {
+      throw error;
+    }
+  }
+
+  try {
+    await Deno.stat(filePath);
+    return false;
+  } catch (error) {
+    if (error instanceof Deno.errors.NotFound) {
+      const content = await readBundledTemplate();
+      await Deno.writeTextFile(filePath, content);
+      return true;
+    }
+    throw error;
+  }
+}
+
+/**
+ * Initialize Claude rules file by copying from bundled template (idempotent).
+ * Creates .claude/rules/ directory if it doesn't exist.
+ * Returns true if file was created, false if it already existed.
+ */
+export async function initClaudeRulesFile(
+  basePath: string = ".",
+): Promise<boolean> {
+  const filePath = `${basePath}/${CLAUDE_RULES_FILE}`;
+  const dirPath = filePath.substring(0, filePath.lastIndexOf("/"));
+
+  try {
+    await Deno.mkdir(dirPath, { recursive: true });
+  } catch (error) {
+    if (!(error instanceof Deno.errors.AlreadyExists)) {
+      throw error;
+    }
+  }
+
+  try {
+    await Deno.stat(filePath);
+    return false;
+  } catch (error) {
+    if (error instanceof Deno.errors.NotFound) {
+      const content = await readBundledClaudeRules();
+      await Deno.writeTextFile(filePath, content);
+      return true;
+    }
+    throw error;
+  }
+}
+
+/**
+ * Remove Claude rules file.
+ * Returns true if file was removed, false if it didn't exist.
+ */
+export async function removeClaudeRulesFile(
+  basePath: string = ".",
+): Promise<boolean> {
+  const filePath = `${basePath}/${CLAUDE_RULES_FILE}`;
+
+  try {
+    await Deno.remove(filePath);
+    return true;
+  } catch (error) {
+    if (error instanceof Deno.errors.NotFound) {
+      return false;
+    }
+    throw error;
+  }
+}

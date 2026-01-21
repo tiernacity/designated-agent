@@ -1,28 +1,27 @@
 import { Command } from "@cliffy/command";
-import {
-  readAgentsFile,
-  updateInstruction,
-  writeAgentsFile,
-} from "../agents.ts";
+import { getAgent, readAgentsFile } from "../agents.ts";
 
 export const instructCommand = new Command()
   .name("instruct")
-  .description("Set instruction for an agent (arg or stdin)")
-  .arguments("<name:string> [instruction:string]")
-  .action(async (_options: unknown, name: string, instruction?: string) => {
-    let finalInstruction: string;
+  .description("Write instruction content to an agent's AGENT.md file")
+  .arguments("<name:string> [content:string]")
+  .action(async (_options: unknown, name: string, content?: string) => {
+    const specs = await readAgentsFile();
+    const agent = getAgent(specs, name);
 
-    if (instruction) {
-      finalInstruction = instruction;
+    let finalContent: string;
+
+    if (content) {
+      finalContent = content;
     } else {
+      // Read from stdin
       const decoder = new TextDecoder();
       const input = await Deno.stdin.readable.getReader().read();
-      finalInstruction = decoder.decode(input.value).trim();
+      finalContent = decoder.decode(input.value).trim();
     }
 
-    const specs = await readAgentsFile();
-    const updated = updateInstruction(specs, name, finalInstruction);
-    await writeAgentsFile(updated);
+    // Write content to the instruction file
+    await Deno.writeTextFile(agent.instruction, finalContent);
 
-    console.log(`Updated instruction for '${name}'`);
+    console.log(`Updated ${agent.instruction}`);
   });

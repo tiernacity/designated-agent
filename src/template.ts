@@ -138,3 +138,23 @@ export async function initClaudeRulesFile(
     throw error;
   }
 }
+
+/**
+ * Remove Claude rules file.
+ * Returns true if file was removed, false if it didn't exist.
+ */
+export async function removeClaudeRulesFile(
+  basePath: string = ".",
+): Promise<boolean> {
+  const filePath = `${basePath}/${CLAUDE_RULES_FILE}`;
+
+  try {
+    await Deno.remove(filePath);
+    return true;
+  } catch (error) {
+    if (error instanceof Deno.errors.NotFound) {
+      return false;
+    }
+    throw error;
+  }
+}

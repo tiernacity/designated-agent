@@ -1,7 +1,16 @@
 import { Command } from "@cliffy/command";
+import { initCommand } from "./src/commands/init.ts";
+import { listCommand } from "./src/commands/list.ts";
+import { addCommand } from "./src/commands/add.ts";
+import { removeCommand } from "./src/commands/remove.ts";
+import { showCommand } from "./src/commands/show.ts";
+import { instructCommand } from "./src/commands/instruct.ts";
+import { pathsCommand } from "./src/commands/paths.ts";
 
 // Read version from deno.json
-const denoJson = JSON.parse(await Deno.readTextFile(new URL("./deno.json", import.meta.url)));
+const denoJson = JSON.parse(
+  await Deno.readTextFile(new URL("./deno.json", import.meta.url)),
+);
 const VERSION = denoJson.version;
 
 await new Command()
@@ -11,4 +20,11 @@ await new Command()
   .action(() => {
     console.log(VERSION);
   })
+  .command("init", initCommand)
+  .command("list", listCommand)
+  .command("add", addCommand)
+  .command("remove", removeCommand)
+  .command("show", showCommand)
+  .command("instruct", instructCommand)
+  .command("paths", pathsCommand)
   .parse(Deno.args);

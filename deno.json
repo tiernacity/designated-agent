@@ -4,9 +4,15 @@
   "exports": "./main.ts",
   "tasks": {
     "dev": "deno run --allow-read --allow-write main.ts",
+    "test": "deno test --allow-read --allow-write --allow-run",
+    "lint": "deno lint && deno fmt --check",
+    "fmt": "deno fmt",
+    "install": "deno install --global --allow-read --allow-write -n da -f --config deno.json main.ts",
     "compile": "deno compile --allow-read --allow-write --output designated-agent main.ts"
   },
   "imports": {
-    "@cliffy/command": "jsr:@cliffy/command@1.0.0-rc.7"
+    "@cliffy/command": "jsr:@cliffy/command@1.0.0-rc.7",
+    "@std/toml": "jsr:@std/toml@1",
+    "@std/assert": "jsr:@std/assert@1"
   }
 }

@@ -15,25 +15,28 @@ AUDIT regularly -> Check for missing connections
 
 ### Behavioral Triggers - MUST LOG WHEN:
 
-| Trigger | Log Type | Example |
-|---------|----------|---------|
-| User asks for a new feature | `goal` **with -p** | "Add dark mode" |
-| Choosing between approaches | `decision` | "Choose state management" |
-| About to write/edit code | `action` | "Implementing Redux store" |
-| Something worked or failed | `outcome` | "Redux integration successful" |
-| Notice something interesting | `observation` | "Existing code uses hooks" |
+| Trigger                      | Log Type           | Example                        |
+| ---------------------------- | ------------------ | ------------------------------ |
+| User asks for a new feature  | `goal` **with -p** | "Add dark mode"                |
+| Choosing between approaches  | `decision`         | "Choose state management"      |
+| About to write/edit code     | `action`           | "Implementing Redux store"     |
+| Something worked or failed   | `outcome`          | "Redux integration successful" |
+| Notice something interesting | `observation`      | "Existing code uses hooks"     |
 
 ### CRITICAL: Capture VERBATIM User Prompts
 
-**Prompts must be the EXACT user message, not a summary.** When a user request triggers new work, capture their full message word-for-word.
+**Prompts must be the EXACT user message, not a summary.** When a user request
+triggers new work, capture their full message word-for-word.
 
 **BAD - summaries are useless for context recovery:**
+
 ```bash
 # DON'T DO THIS - this is a summary, not a prompt
 deciduous add goal "Add auth" -p "User asked: add login to the app"
 ```
 
 **GOOD - verbatim prompts enable full context recovery:**
+
 ```bash
 # Use --prompt-stdin for multi-line prompts
 deciduous add goal "Add auth" -c 90 --prompt-stdin << 'EOF'
@@ -49,11 +52,13 @@ EOF
 ```
 
 **When to capture prompts:**
+
 - Root `goal` nodes: YES - the FULL original request
 - Major direction changes: YES - when user redirects the work
 - Routine downstream nodes: NO - they inherit context via edges
 
 **Updating prompts on existing nodes:**
+
 ```bash
 deciduous prompt <node_id> "full verbatim prompt here"
 cat prompt.txt | deciduous prompt <node_id>  # Multi-line from stdin
@@ -65,12 +70,12 @@ Prompts are viewable in the TUI detail panel (`deciduous tui`) and web viewer.
 
 **The graph's value is in its CONNECTIONS, not just nodes.**
 
-| When you create... | IMMEDIATELY link to... |
-|-------------------|------------------------|
-| `outcome` | The action/goal it resolves |
-| `action` | The goal/decision that spawned it |
-| `option` | Its parent decision |
-| `observation` | Related goal/action |
+| When you create... | IMMEDIATELY link to...            |
+| ------------------ | --------------------------------- |
+| `outcome`          | The action/goal it resolves       |
+| `action`           | The goal/decision that spawned it |
+| `option`           | Its parent decision               |
+| `observation`      | Related goal/action               |
 
 **Root `goal` nodes are the ONLY valid orphans.**
 
@@ -106,7 +111,8 @@ deciduous add action "Implemented auth" -c 90 --commit HEAD
 deciduous link <goal_id> <action_id> -r "Implementation"
 ```
 
-The `--commit HEAD` flag captures the commit hash and links it to the node. The web viewer will show commit messages, authors, and dates.
+The `--commit HEAD` flag captures the commit hash and links it to the node. The
+web viewer will show commit messages, authors, and dates.
 
 ### Git History & Deployment
 
@@ -120,6 +126,7 @@ deciduous sync
 ```
 
 To deploy to GitHub Pages:
+
 1. `deciduous sync` to export
 2. Push to GitHub
 3. Settings > Pages > Deploy from branch > /docs folder
@@ -128,7 +135,9 @@ Your graph will be live at `https://<user>.github.io/<repo>/`
 
 ### Branch-Based Grouping
 
-Nodes are auto-tagged with the current git branch. Configure in `.deciduous/config.toml`:
+Nodes are auto-tagged with the current git branch. Configure in
+`.deciduous/config.toml`:
+
 ```toml
 [branch]
 main_branches = ["main", "master"]
@@ -165,3 +174,62 @@ deciduous diff apply --dry-run .deciduous/patches/teammate.json
 ```
 
 PR workflow: Export patch -> commit patch file -> PR -> teammates apply.
+
+---
+
+## Development
+
+### Tasks
+
+```bash
+deno task dev [args]     # Run CLI in development
+deno task test           # Run all tests (22 tests)
+deno task lint           # Lint and check formatting
+deno task fmt            # Auto-format code
+deno task install        # Install as `da` command globally
+deno task compile        # Compile to binary
+```
+
+### Code Quality
+
+Deno has built-in opinionated formatting and linting - no config needed:
+
+```bash
+deno fmt          # Format all files
+deno fmt --check  # Check without modifying (CI)
+deno lint         # Lint all files
+deno check main.ts  # Type check
+```
+
+### Testing
+
+```bash
+deno task test              # All tests
+deno test src/              # Unit tests only
+deno test tests/            # Integration tests only
+deno test --coverage=cov/   # With coverage
+```
+
+### Installing for Local Development
+
+To use the CLI in other projects while developing:
+
+```bash
+deno task install   # Installs as `da` globally
+```
+
+After making changes, re-run `deno task install` to update. The `-f` flag forces
+overwrite.
+
+### Project Structure
+
+```
+main.ts                    # CLI entry point
+src/
+  agents.ts                # Core logic (parse, validate, CRUD)
+  agents_test.ts           # Unit tests
+  commands/
+    init.ts, list.ts, add.ts, remove.ts, show.ts, instruct.ts, paths.ts
+tests/
+  cli_test.ts              # Integration tests
+```

@@ -2,8 +2,11 @@ import { assertEquals, assertThrows } from "@std/assert";
 import {
   addAgent,
   type AgentSpec,
+  calculateSpecificity,
   getAgent,
+  matchAgents,
   parseAgentsToml,
+  pathMatchesGlob,
   removeAgent,
   stringifyAgentsToml,
   updatePaths,
@@ -156,4 +159,133 @@ Deno.test("updatePaths - throws if not found", () => {
     Error,
     "Agent 'missing' not found",
   );
+});
+
+// calculateSpecificity tests
+
+Deno.test("calculateSpecificity - counts segments before wildcard", () => {
+  assertEquals(calculateSpecificity("src/**"), 1);
+  assertEquals(calculateSpecificity("src/commands/**"), 2);
+  assertEquals(calculateSpecificity("packages/generators/procedural/**"), 3);
+});
+
+Deno.test("calculateSpecificity - zero for leading wildcard", () => {
+  assertEquals(calculateSpecificity("**/*_test.ts"), 0);
+  assertEquals(calculateSpecificity("**/AGENT.md"), 0);
+});
+
+Deno.test("calculateSpecificity - handles single wildcard", () => {
+  assertEquals(calculateSpecificity("src/*.ts"), 1);
+  assertEquals(calculateSpecificity("*.md"), 0);
+});
+
+Deno.test("calculateSpecificity - handles bracket patterns", () => {
+  assertEquals(calculateSpecificity("src/[abc]/**"), 1);
+});
+
+// pathMatchesGlob tests
+
+Deno.test("pathMatchesGlob - matches simple glob", () => {
+  assertEquals(pathMatchesGlob("src/foo.ts", "src/**"), true);
+  assertEquals(pathMatchesGlob("src/commands/bar.ts", "src/**"), true);
+  assertEquals(pathMatchesGlob("other/foo.ts", "src/**"), false);
+});
+
+Deno.test("pathMatchesGlob - matches nested glob", () => {
+  assertEquals(
+    pathMatchesGlob("src/commands/init.ts", "src/commands/**"),
+    true,
+  );
+  assertEquals(pathMatchesGlob("src/agents.ts", "src/commands/**"), false);
+});
+
+Deno.test("pathMatchesGlob - matches suffix pattern", () => {
+  assertEquals(pathMatchesGlob("src/agents_test.ts", "**/*_test.ts"), true);
+  assertEquals(pathMatchesGlob("src/agents.ts", "**/*_test.ts"), false);
+});
+
+Deno.test("pathMatchesGlob - handles directory paths", () => {
+  assertEquals(pathMatchesGlob("src/commands/", "src/commands/**"), true);
+  assertEquals(pathMatchesGlob("src/commands", "src/commands/**"), true);
+});
+
+Deno.test("pathMatchesGlob - handles trailing slashes in pattern", () => {
+  assertEquals(pathMatchesGlob("src/foo.ts", "src/**/"), true);
+});
+
+// matchAgents tests
+
+Deno.test("matchAgents - returns empty for no match", () => {
+  const specs: AgentSpec[] = [
+    { name: "src", instruction: "src/AGENT.md", paths: ["src/**"] },
+  ];
+  const result = matchAgents(specs, "other/file.ts");
+  assertEquals(result.length, 0);
+});
+
+Deno.test("matchAgents - returns single match", () => {
+  const specs: AgentSpec[] = [
+    { name: "src", instruction: "src/AGENT.md", paths: ["src/**"] },
+  ];
+  const result = matchAgents(specs, "src/file.ts");
+  assertEquals(result.length, 1);
+  assertEquals(result[0].agent.name, "src");
+});
+
+Deno.test("matchAgents - returns multiple matches sorted by specificity", () => {
+  const specs: AgentSpec[] = [
+    { name: "core", instruction: "src/AGENT.md", paths: ["src/**"] },
+    {
+      name: "commands",
+      instruction: "src/commands/AGENT.md",
+      paths: ["src/commands/**"],
+    },
+  ];
+  const result = matchAgents(specs, "src/commands/init.ts");
+  assertEquals(result.length, 2);
+  assertEquals(result[0].agent.name, "commands"); // more specific
+  assertEquals(result[1].agent.name, "core");
+});
+
+Deno.test("matchAgents - handles multiple patterns per agent", () => {
+  const specs: AgentSpec[] = [
+    {
+      name: "cli",
+      instruction: "cli/AGENT.md",
+      paths: ["src/commands/**", "main.ts"],
+    },
+  ];
+  assertEquals(matchAgents(specs, "src/commands/init.ts").length, 1);
+  assertEquals(matchAgents(specs, "main.ts").length, 1);
+  assertEquals(matchAgents(specs, "src/agents.ts").length, 0);
+});
+
+Deno.test("matchAgents - deep hierarchy specificity", () => {
+  const specs: AgentSpec[] = [
+    {
+      name: "generators",
+      instruction: "g/AGENT.md",
+      paths: ["packages/generators/**"],
+    },
+    {
+      name: "procedural",
+      instruction: "p/AGENT.md",
+      paths: ["packages/generators/procedural/**"],
+    },
+  ];
+  const result = matchAgents(specs, "packages/generators/procedural/sketch.ts");
+  assertEquals(result.length, 2);
+  assertEquals(result[0].agent.name, "procedural"); // specificity 3
+  assertEquals(result[1].agent.name, "generators"); // specificity 2
+});
+
+Deno.test("matchAgents - suffix pattern has low specificity", () => {
+  const specs: AgentSpec[] = [
+    { name: "core", instruction: "src/AGENT.md", paths: ["src/**"] },
+    { name: "tests", instruction: "tests/AGENT.md", paths: ["**/*_test.ts"] },
+  ];
+  const result = matchAgents(specs, "src/agents_test.ts");
+  assertEquals(result.length, 2);
+  assertEquals(result[0].agent.name, "core"); // specificity 1
+  assertEquals(result[1].agent.name, "tests"); // specificity 0
 });

@@ -1,4 +1,5 @@
 import { parse, stringify } from "@std/toml";
+import { globToRegExp } from "@std/path/glob-to-regexp";
 import { INSTRUCTION_FILENAME, MAX_INSTRUCTION_CHARS } from "./config.ts";
 
 /** Agent spec configuration */
@@ -293,4 +294,92 @@ export async function initAgentsFile(
     }
     throw error;
   }
+}
+
+/** Result of matching a path against agents */
+export interface MatchResult {
+  agent: AgentSpec;
+  matchedPattern: string;
+  specificity: number;
+}
+
+/**
+ * Calculate specificity of a glob pattern.
+ * Higher specificity = more path segments before first wildcard.
+ * Example: "packages/generators/procedural/**" = 3
+ *          "packages/generators/**" = 2
+ *          "src/**" = 1
+ *          "**\/*_test.ts" = 0
+ */
+export function calculateSpecificity(pattern: string): number {
+  const segments = pattern.split("/");
+  let count = 0;
+  for (const segment of segments) {
+    // Stop counting when we hit a wildcard
+    if (
+      segment.includes("*") || segment.includes("?") || segment.includes("[")
+    ) {
+      break;
+    }
+    count++;
+  }
+  return count;
+}
+
+/**
+ * Check if a path matches a glob pattern.
+ * Handles trailing slashes by trying both with and without.
+ */
+export function pathMatchesGlob(path: string, pattern: string): boolean {
+  // Convert glob to regex
+  const regex = globToRegExp(pattern, {
+    extended: true,
+    globstar: true,
+  });
+
+  // Try the path as-is
+  if (regex.test(path)) {
+    return true;
+  }
+
+  // Try with trailing slash (for directory paths)
+  const pathWithSlash = path.endsWith("/") ? path : path + "/";
+  if (regex.test(pathWithSlash)) {
+    return true;
+  }
+
+  // Try without trailing slash
+  const pathWithoutSlash = path.replace(/\/+$/, "");
+  if (regex.test(pathWithoutSlash)) {
+    return true;
+  }
+
+  return false;
+}
+
+/**
+ * Find all agents whose patterns match the given path.
+ * Results are sorted by specificity (most specific first).
+ */
+export function matchAgents(specs: AgentSpec[], path: string): MatchResult[] {
+  const results: MatchResult[] = [];
+
+  for (const agent of specs) {
+    for (const pattern of agent.paths) {
+      if (pathMatchesGlob(path, pattern)) {
+        results.push({
+          agent,
+          matchedPattern: pattern,
+          specificity: calculateSpecificity(pattern),
+        });
+        // Only match once per agent (use first matching pattern)
+        break;
+      }
+    }
+  }
+
+  // Sort by specificity descending (most specific first)
+  results.sort((a, b) => b.specificity - a.specificity);
+
+  return results;
 }

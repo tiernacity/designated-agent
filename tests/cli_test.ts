@@ -31,7 +31,7 @@ async function runCli(cwd: string, args: string[]): Promise<RunResult> {
   };
 }
 
-Deno.test("init - creates .designated-agent/agents.toml", async () => {
+Deno.test("init - creates .designated-agent/agents.toml and .claude/rules/designated-agent.md", async () => {
   const tempDir = await Deno.makeTempDir();
   try {
     const result = await runCli(tempDir, ["init"]);
@@ -41,10 +41,28 @@ Deno.test("init - creates .designated-agent/agents.toml", async () => {
       result.stdout,
       "Created .designated-agent/agents.toml",
     );
+    assertStringIncludes(
+      result.stdout,
+      "Created .claude/rules/designated-agent.md",
+    );
 
-    // Verify file exists
-    const stat = await Deno.stat(`${tempDir}/.designated-agent/agents.toml`);
-    assertEquals(stat.isFile, true);
+    // Verify files exist
+    const agentsStat = await Deno.stat(
+      `${tempDir}/.designated-agent/agents.toml`,
+    );
+    assertEquals(agentsStat.isFile, true);
+
+    const rulesStat = await Deno.stat(
+      `${tempDir}/.claude/rules/designated-agent.md`,
+    );
+    assertEquals(rulesStat.isFile, true);
+
+    // Verify rules content
+    const rulesContent = await Deno.readTextFile(
+      `${tempDir}/.claude/rules/designated-agent.md`,
+    );
+    assertStringIncludes(rulesContent, "Designated Agent Integration");
+    assertStringIncludes(rulesContent, "da match");
   } finally {
     await Deno.remove(tempDir, { recursive: true });
   }
@@ -274,6 +292,75 @@ Deno.test("healthcheck - reports orphan AGENT.md files", async () => {
     assertEquals(result.code, 1);
     assertStringIncludes(result.stdout, "Orphan instruction files");
     assertStringIncludes(result.stdout, "orphan/AGENT.md");
+  } finally {
+    await Deno.remove(tempDir, { recursive: true });
+  }
+});
+
+// Match command tests
+
+Deno.test("match - returns matching agent", async () => {
+  const tempDir = await Deno.makeTempDir();
+  try {
+    await runCli(tempDir, ["init"]);
+    await runCli(tempDir, ["add", "src"]);
+    await runCli(tempDir, ["paths", "src", "src/**"]);
+
+    const result = await runCli(tempDir, ["match", "src/file.ts"]);
+    assertEquals(result.code, 0);
+    assertEquals(result.stdout.trim(), "src");
+  } finally {
+    await Deno.remove(tempDir, { recursive: true });
+  }
+});
+
+Deno.test("match - returns empty for no match", async () => {
+  const tempDir = await Deno.makeTempDir();
+  try {
+    await runCli(tempDir, ["init"]);
+    await runCli(tempDir, ["add", "src"]);
+    await runCli(tempDir, ["paths", "src", "src/**"]);
+
+    const result = await runCli(tempDir, ["match", "other/file.ts"]);
+    assertEquals(result.code, 0);
+    assertEquals(result.stdout, "");
+  } finally {
+    await Deno.remove(tempDir, { recursive: true });
+  }
+});
+
+Deno.test("match - returns multiple matches sorted by specificity", async () => {
+  const tempDir = await Deno.makeTempDir();
+  try {
+    await runCli(tempDir, ["init"]);
+    await runCli(tempDir, ["add", "core", "--name", "core"]);
+    await runCli(tempDir, ["paths", "core", "src/**"]);
+    await runCli(tempDir, ["add", "commands", "--name", "commands"]);
+    await runCli(tempDir, ["paths", "commands", "src/commands/**"]);
+
+    const result = await runCli(tempDir, ["match", "src/commands/init.ts"]);
+    assertEquals(result.code, 0);
+    const lines = result.stdout.trim().split("\n");
+    assertEquals(lines.length, 2);
+    assertEquals(lines[0], "commands"); // more specific
+    assertEquals(lines[1], "core");
+  } finally {
+    await Deno.remove(tempDir, { recursive: true });
+  }
+});
+
+Deno.test("match --verbose - shows details", async () => {
+  const tempDir = await Deno.makeTempDir();
+  try {
+    await runCli(tempDir, ["init"]);
+    await runCli(tempDir, ["add", "src"]);
+    await runCli(tempDir, ["paths", "src", "src/**"]);
+
+    const result = await runCli(tempDir, ["match", "--verbose", "src/file.ts"]);
+    assertEquals(result.code, 0);
+    assertStringIncludes(result.stdout, "src (specificity: 1)");
+    assertStringIncludes(result.stdout, "instruction: src/AGENT.md");
+    assertStringIncludes(result.stdout, "matched: src/**");
   } finally {
     await Deno.remove(tempDir, { recursive: true });
   }

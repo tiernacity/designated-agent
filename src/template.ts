@@ -1,9 +1,15 @@
-import { TEMPLATE_FILE } from "./config.ts";
+import { CLAUDE_RULES_FILE, TEMPLATE_FILE } from "./config.ts";
 import { AGENTS_DIR } from "./agents.ts";
 
 /** Path to bundled template file relative to this module */
 const BUNDLED_TEMPLATE_PATH = new URL(
   "../templates/instruction-template.md",
+  import.meta.url,
+);
+
+/** Path to bundled Claude rules file relative to this module */
+const BUNDLED_CLAUDE_RULES_PATH = new URL(
+  "../templates/claude-rules.md",
   import.meta.url,
 );
 
@@ -64,6 +70,13 @@ async function readBundledTemplate(): Promise<string> {
 }
 
 /**
+ * Read the bundled Claude rules from this package.
+ */
+async function readBundledClaudeRules(): Promise<string> {
+  return await Deno.readTextFile(BUNDLED_CLAUDE_RULES_PATH);
+}
+
+/**
  * Initialize template file by copying from bundled template (idempotent).
  * Returns true if file was created, false if it already existed.
  */
@@ -87,6 +100,38 @@ export async function initTemplateFile(
   } catch (error) {
     if (error instanceof Deno.errors.NotFound) {
       const content = await readBundledTemplate();
+      await Deno.writeTextFile(filePath, content);
+      return true;
+    }
+    throw error;
+  }
+}
+
+/**
+ * Initialize Claude rules file by copying from bundled template (idempotent).
+ * Creates .claude/rules/ directory if it doesn't exist.
+ * Returns true if file was created, false if it already existed.
+ */
+export async function initClaudeRulesFile(
+  basePath: string = ".",
+): Promise<boolean> {
+  const filePath = `${basePath}/${CLAUDE_RULES_FILE}`;
+  const dirPath = filePath.substring(0, filePath.lastIndexOf("/"));
+
+  try {
+    await Deno.mkdir(dirPath, { recursive: true });
+  } catch (error) {
+    if (!(error instanceof Deno.errors.AlreadyExists)) {
+      throw error;
+    }
+  }
+
+  try {
+    await Deno.stat(filePath);
+    return false;
+  } catch (error) {
+    if (error instanceof Deno.errors.NotFound) {
+      const content = await readBundledClaudeRules();
       await Deno.writeTextFile(filePath, content);
       return true;
     }

@@ -221,7 +221,10 @@ Deno.test("healthcheck - succeeds when all files present and non-empty", async (
 
     const result = await runCli(tempDir, ["healthcheck"]);
     assertEquals(result.code, 0);
-    assertEquals(result.stdout, "All checks passed\n");
+    // Shows INFO about no reading list, but still passes
+    assertStringIncludes(result.stdout, "INFO:");
+    assertStringIncludes(result.stdout, "Agents without required reading");
+    assertStringIncludes(result.stdout, "All checks passed");
   } finally {
     await Deno.remove(tempDir, { recursive: true });
   }

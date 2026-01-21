@@ -1,5 +1,13 @@
 [
   {
+    "hash": "9ae2526c97be20853b3df07bfe7435bffe238328",
+    "short_hash": "9ae2526",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T21:59:52Z",
+    "message": "feat: add required_reading field and reading command\n\nAdd support for specifying required reading files that agents must read\nbefore starting work. This enables providing background context, design\ndocuments, and constraints to task agents.\n\nChanges:\n- Add required_reading field to AgentSpec (array of file paths)\n- Add `reading` command to set reading list: `da reading <name> [files...]`\n- Update `list` command to show reading count\n- Update `show` command to display full reading list\n- Update `agent instruct` to include prominent REQUIRED READING section\n- Enhance healthcheck with severity levels:\n  - ERRORS (exit 1): missing AGENT.md, missing reading files\n  - WARNINGS (exit 0): empty files, orphans, oversized files\n- Add MAX_READING_LIST_CHARS config (32000 chars accumulated per agent)\n- Update tests (55 total, all passing)\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 14
+  },
+  {
     "hash": "fd3438692dc167b8d7c1153b2b3776e9b6d4d059",
     "short_hash": "fd34386",
     "author": "Chris Tierney",

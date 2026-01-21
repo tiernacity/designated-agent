@@ -132,13 +132,15 @@ export async function readInstructionFile(
 }
 
 /** Healthcheck issue severity */
-export type IssueSeverity = "error" | "warning";
+export type IssueSeverity = "error" | "warning" | "info";
 
 /** Healthcheck issue types */
 export interface HealthcheckIssue {
   type:
     | "missing_instruction"
     | "missing_reading"
+    | "empty_reading"
+    | "no_reading_list"
     | "orphan_file"
     | "empty_file"
     | "oversized_instruction"
@@ -306,16 +308,37 @@ export async function healthcheck(
     }
 
     // Check required reading files
-    for (const readingFile of agent.required_reading) {
-      const exists = await fileExists(readingFile, basePath);
-      if (!exists) {
-        // Missing reading list file is an ERROR - integrity issue
-        issues.push({
-          type: "missing_reading",
-          severity: "error",
-          path: readingFile,
-          agentName: agent.name,
-        });
+    if (agent.required_reading.length === 0) {
+      // No reading list defined - INFO (just informational)
+      issues.push({
+        type: "no_reading_list",
+        severity: "info",
+        path: agent.instruction,
+        agentName: agent.name,
+      });
+    } else {
+      for (const readingFile of agent.required_reading) {
+        const exists = await fileExists(readingFile, basePath);
+        if (!exists) {
+          // Missing reading list file is an ERROR - integrity issue
+          issues.push({
+            type: "missing_reading",
+            severity: "error",
+            path: readingFile,
+            agentName: agent.name,
+          });
+        } else {
+          // Check if reading file is empty - WARNING
+          const charCount = await getFileCharCount(readingFile, basePath);
+          if (charCount === 0) {
+            issues.push({
+              type: "empty_reading",
+              severity: "warning",
+              path: readingFile,
+              agentName: agent.name,
+            });
+          }
+        }
       }
     }
 

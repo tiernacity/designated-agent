@@ -10,6 +10,7 @@ function formatIssuesList(issues: HealthcheckIssue[]): string {
   const lines: string[] = [];
   const errors = issues.filter((i) => i.severity === "error");
   const warnings = issues.filter((i) => i.severity === "warning");
+  const infos = issues.filter((i) => i.severity === "info");
 
   if (errors.length > 0) {
     lines.push("ERRORS (must be fixed):");
@@ -39,6 +40,7 @@ function formatIssuesList(issues: HealthcheckIssue[]): string {
     lines.push("WARNINGS:");
 
     const emptyFiles = warnings.filter((i) => i.type === "empty_file");
+    const emptyReading = warnings.filter((i) => i.type === "empty_reading");
     const orphanFiles = warnings.filter((i) => i.type === "orphan_file");
     const oversizedInstruction = warnings.filter(
       (i) => i.type === "oversized_instruction",
@@ -51,6 +53,13 @@ function formatIssuesList(issues: HealthcheckIssue[]): string {
       lines.push("  Empty instruction files:");
       for (const issue of emptyFiles) {
         lines.push(`    ${issue.path}`);
+      }
+    }
+
+    if (emptyReading.length > 0) {
+      lines.push("  Empty required reading files:");
+      for (const issue of emptyReading) {
+        lines.push(`    ${issue.path} (agent: ${issue.agentName})`);
       }
     }
 
@@ -80,6 +89,20 @@ function formatIssuesList(issues: HealthcheckIssue[]): string {
     }
   }
 
+  if (infos.length > 0) {
+    if (errors.length > 0 || warnings.length > 0) lines.push("");
+    lines.push("INFO:");
+
+    const noReadingList = infos.filter((i) => i.type === "no_reading_list");
+
+    if (noReadingList.length > 0) {
+      lines.push("  Agents without required reading:");
+      for (const issue of noReadingList) {
+        lines.push(`    ${issue.agentName}`);
+      }
+    }
+  }
+
   return lines.join("\n");
 }
 
@@ -87,6 +110,7 @@ function formatAgentGuidance(issues: HealthcheckIssue[]): string {
   const lines: string[] = [];
   const errors = issues.filter((i) => i.severity === "error");
   const warnings = issues.filter((i) => i.severity === "warning");
+  const infos = issues.filter((i) => i.severity === "info");
 
   if (errors.length > 0) {
     lines.push("# ERRORS (must be fixed before proceeding)");
@@ -129,6 +153,7 @@ function formatAgentGuidance(issues: HealthcheckIssue[]): string {
     lines.push("");
 
     const emptyFiles = warnings.filter((i) => i.type === "empty_file");
+    const emptyReading = warnings.filter((i) => i.type === "empty_reading");
     const orphanFiles = warnings.filter((i) => i.type === "orphan_file");
     const oversizedInstruction = warnings.filter(
       (i) => i.type === "oversized_instruction",
@@ -144,6 +169,19 @@ function formatAgentGuidance(issues: HealthcheckIssue[]): string {
       lines.push("");
       for (const issue of emptyFiles) {
         lines.push(`- ${issue.path}`);
+      }
+      lines.push("");
+    }
+
+    if (emptyReading.length > 0) {
+      lines.push("## Empty required reading files");
+      lines.push("");
+      lines.push(
+        "The following required reading files exist but have no content:",
+      );
+      lines.push("");
+      for (const issue of emptyReading) {
+        lines.push(`- ${issue.path} (agent: ${issue.agentName})`);
       }
       lines.push("");
     }
@@ -188,6 +226,26 @@ function formatAgentGuidance(issues: HealthcheckIssue[]): string {
     }
   }
 
+  if (infos.length > 0) {
+    lines.push("# INFO");
+    lines.push("");
+
+    const noReadingList = infos.filter((i) => i.type === "no_reading_list");
+
+    if (noReadingList.length > 0) {
+      lines.push("## Agents without required reading");
+      lines.push("");
+      lines.push(
+        "The following agents have no required reading files configured:",
+      );
+      lines.push("");
+      for (const issue of noReadingList) {
+        lines.push(`- ${issue.agentName}`);
+      }
+      lines.push("");
+    }
+  }
+
   lines.push("---");
   lines.push("");
   lines.push("**Ask the user how to resolve these issues.**");
@@ -200,6 +258,7 @@ function formatAgentGuidance(issues: HealthcheckIssue[]): string {
   );
   const missingReading = errors.filter((i) => i.type === "missing_reading");
   const emptyFiles = warnings.filter((i) => i.type === "empty_file");
+  const emptyReading = warnings.filter((i) => i.type === "empty_reading");
   const orphanFiles = warnings.filter((i) => i.type === "orphan_file");
   const oversizedInstruction = warnings.filter(
     (i) => i.type === "oversized_instruction",
@@ -224,6 +283,12 @@ function formatAgentGuidance(issues: HealthcheckIssue[]): string {
   if (emptyFiles.length > 0) {
     lines.push(
       "- Write instructions to file: Edit the AGENT.md file directly",
+    );
+  }
+
+  if (emptyReading.length > 0) {
+    lines.push(
+      "- Add content to empty reading files or remove them from reading list",
     );
   }
 
@@ -257,6 +322,9 @@ export const healthcheckCommand = new Command()
     const specs = await readAgentsFile();
     const issues = await healthcheck(specs);
 
+    const hasErrors = issues.some((i) => i.severity === "error");
+    const hasWarnings = issues.some((i) => i.severity === "warning");
+
     if (issues.length === 0) {
       console.log("All checks passed");
       Deno.exit(0);
@@ -268,7 +336,11 @@ export const healthcheckCommand = new Command()
       console.log(formatIssuesList(issues));
     }
 
-    // Exit with error code only if there are actual errors (not just warnings)
-    const hasErrors = issues.some((i) => i.severity === "error");
+    // Show summary status
+    if (!hasErrors && !hasWarnings) {
+      console.log("\nAll checks passed");
+    }
+
+    // Exit with error code only if there are actual errors (not warnings or info)
     Deno.exit(hasErrors ? 1 : 0);
   });

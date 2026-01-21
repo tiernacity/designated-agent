@@ -222,7 +222,7 @@ Deno.test("healthcheck - succeeds when all files present and non-empty", async (
     const result = await runCli(tempDir, ["healthcheck"]);
     assertEquals(result.code, 0);
     // Shows INFO about no reading list, but still passes
-    assertStringIncludes(result.stdout, "INFO:");
+    assertStringIncludes(result.stdout, "INFO - suggestions for improvement:");
     assertStringIncludes(result.stdout, "Agents without required reading");
     assertStringIncludes(result.stdout, "All checks passed");
   } finally {
@@ -240,8 +240,8 @@ Deno.test("healthcheck - reports empty instruction files as warning", async () =
     const result = await runCli(tempDir, ["healthcheck"]);
     // Warnings don't cause exit code 1
     assertEquals(result.code, 0);
-    assertStringIncludes(result.stdout, "WARNINGS:");
-    assertStringIncludes(result.stdout, "Empty instruction files");
+    assertStringIncludes(result.stdout, "WARNINGS - consider addressing");
+    assertStringIncludes(result.stdout, "Empty:");
     assertStringIncludes(result.stdout, "test-agent/AGENT.md");
   } finally {
     await Deno.remove(tempDir, { recursive: true });
@@ -260,8 +260,8 @@ Deno.test("healthcheck - reports missing instruction files as error", async () =
     const result = await runCli(tempDir, ["healthcheck"]);
     // Missing files are errors - exit code 1
     assertEquals(result.code, 1);
-    assertStringIncludes(result.stdout, "ERRORS");
-    assertStringIncludes(result.stdout, "Missing instruction files");
+    assertStringIncludes(result.stdout, "ERRORS - address these now");
+    assertStringIncludes(result.stdout, "Missing:");
     assertStringIncludes(result.stdout, "test-agent/AGENT.md");
   } finally {
     await Deno.remove(tempDir, { recursive: true });
@@ -280,8 +280,8 @@ Deno.test("healthcheck - reports orphan AGENT.md files as warning", async () => 
     const result = await runCli(tempDir, ["healthcheck"]);
     // Warnings don't cause exit code 1
     assertEquals(result.code, 0);
-    assertStringIncludes(result.stdout, "WARNINGS:");
-    assertStringIncludes(result.stdout, "Orphan instruction files");
+    assertStringIncludes(result.stdout, "WARNINGS - consider addressing");
+    assertStringIncludes(result.stdout, "Orphan:");
     assertStringIncludes(result.stdout, "orphan/AGENT.md");
   } finally {
     await Deno.remove(tempDir, { recursive: true });

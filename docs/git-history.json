@@ -1,5 +1,13 @@
 [
   {
+    "hash": "f01bbcb730776c359c1b1980788c666964603122",
+    "short_hash": "f01bbcb",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T22:19:26Z",
+    "message": "feat: add /da-check slash command with Claude-actionable healthcheck guidance\n\n- Add /da-check slash command to claude-rules.md template\n- Rewrite --agent-guidance output to provide specific Claude instructions\n- Each issue type now includes \"You should tell/warn/inform the user\" text\n- Include \"Offer to help by\" action suggestions for each issue\n- Add re-run instruction at the end of guidance output\n- Healthy state outputs \"The designated agent system is healthy.\"\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 4
+  },
+  {
     "hash": "e7b38084561b0537ba0bb520d9ff9e82d4df7061",
     "short_hash": "e7b3808",
     "author": "Chris Tierney",

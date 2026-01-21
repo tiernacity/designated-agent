@@ -6,102 +6,159 @@ import {
 } from "../agents.ts";
 import { MAX_INSTRUCTION_CHARS, MAX_READING_LIST_CHARS } from "../config.ts";
 
-function formatIssuesList(issues: HealthcheckIssue[]): string {
+function formatUserGuidance(issues: HealthcheckIssue[]): string {
   const lines: string[] = [];
   const errors = issues.filter((i) => i.severity === "error");
   const warnings = issues.filter((i) => i.severity === "warning");
   const infos = issues.filter((i) => i.severity === "info");
 
-  if (errors.length > 0) {
-    lines.push("ERRORS (must be fixed):");
+  // Categorize issues by type
+  const missingInstruction = errors.filter(
+    (i) => i.type === "missing_instruction",
+  );
+  const missingReading = errors.filter((i) => i.type === "missing_reading");
+  const emptyFiles = warnings.filter((i) => i.type === "empty_file");
+  const emptyReading = warnings.filter((i) => i.type === "empty_reading");
+  const orphanFiles = warnings.filter((i) => i.type === "orphan_file");
+  const oversizedInstruction = warnings.filter(
+    (i) => i.type === "oversized_instruction",
+  );
+  const oversizedReadingList = warnings.filter(
+    (i) => i.type === "oversized_reading_list",
+  );
+  const noReadingList = infos.filter((i) => i.type === "no_reading_list");
 
-    const missingInstruction = errors.filter(
-      (i) => i.type === "missing_instruction",
-    );
-    const missingReading = errors.filter((i) => i.type === "missing_reading");
+  // ERRORS - Must fix for system to function
+  if (errors.length > 0) {
+    lines.push("ERRORS - address these now to ensure the system functions:");
+    lines.push("");
 
     if (missingInstruction.length > 0) {
-      lines.push("  Missing instruction files:");
       for (const issue of missingInstruction) {
-        lines.push(`    ${issue.path}`);
+        lines.push(`  ✗ Missing: ${issue.path}`);
+        lines.push(
+          "    This agent is registered but its instruction file doesn't exist.",
+        );
+        lines.push("    → Create the file, or remove the agent with:");
+        lines.push(`      designated-agent remove <name>`);
+        lines.push("");
       }
     }
 
     if (missingReading.length > 0) {
-      lines.push("  Missing required reading files:");
       for (const issue of missingReading) {
-        lines.push(`    ${issue.path} (agent: ${issue.agentName})`);
+        lines.push(`  ✗ Missing: ${issue.path} (agent: ${issue.agentName})`);
+        lines.push(
+          "    This file is in the agent's required reading list but doesn't exist.",
+        );
+        lines.push("    → Create the file, or update the reading list with:");
+        lines.push(
+          `      designated-agent reading ${issue.agentName} [files...]`,
+        );
+        lines.push("");
       }
     }
   }
 
+  // WARNINGS - Should address for best results
   if (warnings.length > 0) {
     if (errors.length > 0) lines.push("");
-    lines.push("WARNINGS:");
-
-    const emptyFiles = warnings.filter((i) => i.type === "empty_file");
-    const emptyReading = warnings.filter((i) => i.type === "empty_reading");
-    const orphanFiles = warnings.filter((i) => i.type === "orphan_file");
-    const oversizedInstruction = warnings.filter(
-      (i) => i.type === "oversized_instruction",
-    );
-    const oversizedReadingList = warnings.filter(
-      (i) => i.type === "oversized_reading_list",
-    );
-
-    if (emptyFiles.length > 0) {
-      lines.push("  Empty instruction files:");
-      for (const issue of emptyFiles) {
-        lines.push(`    ${issue.path}`);
-      }
-    }
-
-    if (emptyReading.length > 0) {
-      lines.push("  Empty required reading files:");
-      for (const issue of emptyReading) {
-        lines.push(`    ${issue.path} (agent: ${issue.agentName})`);
-      }
-    }
+    lines.push("WARNINGS - consider addressing these for better results:");
+    lines.push("");
 
     if (oversizedInstruction.length > 0) {
-      lines.push(
-        `  Oversized instruction files (>${MAX_INSTRUCTION_CHARS} chars):`,
-      );
       for (const issue of oversizedInstruction) {
-        lines.push(`    ${issue.path} (${issue.charCount} chars)`);
+        lines.push(
+          `  ⚠ Oversized: ${issue.path} (${issue.charCount}/${MAX_INSTRUCTION_CHARS} chars)`,
+        );
+        lines.push(
+          "    Large instruction files consume excessive context and may degrade performance.",
+        );
+        lines.push(
+          "    → Consider summarizing, removing outdated content, or splitting into multiple agents.",
+        );
+        lines.push("");
       }
     }
 
     if (oversizedReadingList.length > 0) {
-      lines.push(
-        `  Oversized reading lists (>${MAX_READING_LIST_CHARS} chars total):`,
-      );
       for (const issue of oversizedReadingList) {
-        lines.push(`    ${issue.agentName} (${issue.charCount} chars)`);
+        lines.push(
+          `  ⚠ Oversized reading list: ${issue.agentName} (${issue.charCount}/${MAX_READING_LIST_CHARS} chars total)`,
+        );
+        lines.push(
+          "    The combined reading material is large and may consume excessive context.",
+        );
+        lines.push(
+          "    → Consider reducing the reading list to essential files only.",
+        );
+        lines.push("");
+      }
+    }
+
+    if (emptyFiles.length > 0) {
+      for (const issue of emptyFiles) {
+        lines.push(`  ⚠ Empty: ${issue.path}`);
+        lines.push(
+          "    This instruction file exists but has no content. The agent has no guidance.",
+        );
+        lines.push(
+          "    → Add instructions, or remove the agent if it's not needed.",
+        );
+        lines.push("");
+      }
+    }
+
+    if (emptyReading.length > 0) {
+      for (const issue of emptyReading) {
+        lines.push(`  ⚠ Empty: ${issue.path} (agent: ${issue.agentName})`);
+        lines.push(
+          "    This required reading file exists but has no content.",
+        );
+        lines.push(
+          "    → Add content, or remove it from the reading list.",
+        );
+        lines.push("");
       }
     }
 
     if (orphanFiles.length > 0) {
-      lines.push("  Orphan instruction files (can be cleaned up):");
       for (const issue of orphanFiles) {
-        lines.push(`    ${issue.path}`);
+        const dir = issue.path?.replace(/\/AGENT\.md$/, "") ?? "";
+        lines.push(`  ⚠ Orphan: ${issue.path}`);
+        lines.push(
+          "    This AGENT.md file exists but isn't registered. It won't be matched to any paths.",
+        );
+        lines.push("    → Register it, or delete it if not needed:");
+        lines.push(`      designated-agent add ${dir}`);
+        lines.push("");
       }
     }
   }
 
+  // INFO - Suggestions for improvement
   if (infos.length > 0) {
     if (errors.length > 0 || warnings.length > 0) lines.push("");
-    lines.push("INFO:");
-
-    const noReadingList = infos.filter((i) => i.type === "no_reading_list");
+    lines.push("INFO - suggestions for improvement:");
+    lines.push("");
 
     if (noReadingList.length > 0) {
-      lines.push("  Agents without required reading:");
-      for (const issue of noReadingList) {
-        lines.push(`    ${issue.agentName}`);
-      }
+      const agentNames = noReadingList.map((i) => i.agentName).join(", ");
+      lines.push(`  ℹ Agents without required reading: ${agentNames}`);
+      lines.push(
+        "    Consider adding documentation files to help agents understand context.",
+      );
+      lines.push("    → Add reading material with:");
+      lines.push(
+        `      designated-agent reading <agent-name> <file1> <file2> ...`,
+      );
+      lines.push("");
     }
   }
+
+  // Footer
+  lines.push("---");
+  lines.push("Run `designated-agent healthcheck` again after making changes.");
 
   return lines.join("\n");
 }
@@ -367,7 +424,7 @@ export const healthcheckCommand = new Command()
     if (options.agentGuidance) {
       console.log(formatAgentGuidance(issues));
     } else {
-      console.log(formatIssuesList(issues));
+      console.log(formatUserGuidance(issues));
     }
 
     // Show summary status

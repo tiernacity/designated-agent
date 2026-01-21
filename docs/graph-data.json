@@ -604,6 +604,50 @@
       "created_at": "2026-01-21T14:44:00.707369+00:00",
       "updated_at": "2026-01-21T14:44:00.707369+00:00",
       "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"commit\":\"b163a4f\",\"confidence\":95}"
+    },
+    {
+      "id": 56,
+      "change_id": "f7ecf2f4-b7e7-4a6c-bc98-52789b1c82c4",
+      "node_type": "decision",
+      "title": "Metric for AGENT.md size limit",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T14:54:29.116480+00:00",
+      "updated_at": "2026-01-21T14:54:29.116480+00:00",
+      "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"confidence\":90}"
+    },
+    {
+      "id": 57,
+      "change_id": "8a019537-94f2-4017-aa4a-1e06b5fe9f00",
+      "node_type": "outcome",
+      "title": "Character count - correlates with token count (~4 chars = 1 token), more predictable than word count",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T14:54:29.293334+00:00",
+      "updated_at": "2026-01-21T14:54:29.293334+00:00",
+      "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"confidence\":95}"
+    },
+    {
+      "id": 58,
+      "change_id": "fa85275b-bf62-4607-9d17-e3f17b975321",
+      "node_type": "action",
+      "title": "Create config.ts with constants, add file size healthcheck",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T14:54:34.890019+00:00",
+      "updated_at": "2026-01-21T14:54:34.890019+00:00",
+      "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"confidence\":90}"
+    },
+    {
+      "id": 59,
+      "change_id": "7c2a66da-601b-44d8-94e8-13599d097229",
+      "node_type": "outcome",
+      "title": "Oversized file healthcheck implemented: config.ts with constants, char count detection",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T14:56:59.564663+00:00",
+      "updated_at": "2026-01-21T14:56:59.564663+00:00",
+      "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"commit\":\"133ccab\",\"confidence\":95}"
     }
   ],
   "edges": [
@@ -1211,6 +1255,50 @@
       "weight": 1.0,
       "rationale": "Implementation complete",
       "created_at": "2026-01-21T14:44:00.901373+00:00"
+    },
+    {
+      "id": 56,
+      "from_node_id": 56,
+      "to_node_id": 57,
+      "from_change_id": "f7ecf2f4-b7e7-4a6c-bc98-52789b1c82c4",
+      "to_change_id": "8a019537-94f2-4017-aa4a-1e06b5fe9f00",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Decision resolved",
+      "created_at": "2026-01-21T14:54:29.482016+00:00"
+    },
+    {
+      "id": 57,
+      "from_node_id": 37,
+      "to_node_id": 56,
+      "from_change_id": "2888ad69-7d5f-4404-b956-ed8d2bc98af7",
+      "to_change_id": "f7ecf2f4-b7e7-4a6c-bc98-52789b1c82c4",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Size limit design decision",
+      "created_at": "2026-01-21T14:54:29.671669+00:00"
+    },
+    {
+      "id": 58,
+      "from_node_id": 56,
+      "to_node_id": 58,
+      "from_change_id": "f7ecf2f4-b7e7-4a6c-bc98-52789b1c82c4",
+      "to_change_id": "fa85275b-bf62-4607-9d17-e3f17b975321",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Implementation of size limit",
+      "created_at": "2026-01-21T14:54:35.083419+00:00"
+    },
+    {
+      "id": 59,
+      "from_node_id": 58,
+      "to_node_id": 59,
+      "from_change_id": "fa85275b-bf62-4607-9d17-e3f17b975321",
+      "to_change_id": "7c2a66da-601b-44d8-94e8-13599d097229",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Implementation complete",
+      "created_at": "2026-01-21T14:56:59.843923+00:00"
     }
   ]
 }

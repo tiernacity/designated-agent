@@ -1,5 +1,13 @@
 [
   {
+    "hash": "133ccab0566a95a32c7db18d96e44c53e16997a3",
+    "short_hash": "133ccab",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T14:56:52Z",
+    "message": "feat: add oversized file detection to healthcheck\n\nAdds character count check for AGENT.md files to prevent context\npollution. Default limit is 8000 chars (~2000 tokens).\n\nIntroduces src/config.ts for configurable constants:\n- INSTRUCTION_FILENAME: default \"AGENT.md\"\n- INSTRUCTION_GLOB_PATTERN: pattern to find instruction files\n- MAX_INSTRUCTION_CHARS: size limit (8000)\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 3
+  },
+  {
     "hash": "b163a4f6ead27dc257bbc16960434a07b0e265c7",
     "short_hash": "b163a4f",
     "author": "Chris Tierney",

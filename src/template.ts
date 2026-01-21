@@ -112,10 +112,11 @@ async function readBundledDaCheckCommand(): Promise<string> {
 
 /**
  * Initialize template file by copying from bundled template (idempotent).
- * Returns true if file was created, false if it already existed.
+ * Returns true if file was created/updated, false if it already existed.
  */
 export async function initTemplateFile(
   basePath: string = ".",
+  force: boolean = false,
 ): Promise<boolean> {
   const dirPath = `${basePath}/${AGENTS_DIR}`;
   const filePath = `${basePath}/${TEMPLATE_FILE}`;
@@ -128,26 +129,30 @@ export async function initTemplateFile(
     }
   }
 
-  try {
-    await Deno.stat(filePath);
-    return false;
-  } catch (error) {
-    if (error instanceof Deno.errors.NotFound) {
-      const content = await readBundledTemplate();
-      await Deno.writeTextFile(filePath, content);
-      return true;
+  if (!force) {
+    try {
+      await Deno.stat(filePath);
+      return false;
+    } catch (error) {
+      if (!(error instanceof Deno.errors.NotFound)) {
+        throw error;
+      }
     }
-    throw error;
   }
+
+  const content = await readBundledTemplate();
+  await Deno.writeTextFile(filePath, content);
+  return true;
 }
 
 /**
  * Initialize Claude rules file by copying from bundled template (idempotent).
  * Creates .claude/rules/ directory if it doesn't exist.
- * Returns true if file was created, false if it already existed.
+ * Returns true if file was created/updated, false if it already existed.
  */
 export async function initClaudeRulesFile(
   basePath: string = ".",
+  force: boolean = false,
 ): Promise<boolean> {
   const filePath = `${basePath}/${CLAUDE_RULES_FILE}`;
   const dirPath = filePath.substring(0, filePath.lastIndexOf("/"));
@@ -160,17 +165,20 @@ export async function initClaudeRulesFile(
     }
   }
 
-  try {
-    await Deno.stat(filePath);
-    return false;
-  } catch (error) {
-    if (error instanceof Deno.errors.NotFound) {
-      const content = await readBundledClaudeRules();
-      await Deno.writeTextFile(filePath, content);
-      return true;
+  if (!force) {
+    try {
+      await Deno.stat(filePath);
+      return false;
+    } catch (error) {
+      if (!(error instanceof Deno.errors.NotFound)) {
+        throw error;
+      }
     }
-    throw error;
   }
+
+  const content = await readBundledClaudeRules();
+  await Deno.writeTextFile(filePath, content);
+  return true;
 }
 
 /**
@@ -196,10 +204,11 @@ export async function removeClaudeRulesFile(
 /**
  * Initialize da-check command file by copying from bundled template (idempotent).
  * Creates .claude/commands/ directory if it doesn't exist.
- * Returns true if file was created, false if it already existed.
+ * Returns true if file was created/updated, false if it already existed.
  */
 export async function initDaCheckCommandFile(
   basePath: string = ".",
+  force: boolean = false,
 ): Promise<boolean> {
   const filePath = `${basePath}/${DA_CHECK_COMMAND_FILE}`;
   const dirPath = filePath.substring(0, filePath.lastIndexOf("/"));
@@ -212,17 +221,20 @@ export async function initDaCheckCommandFile(
     }
   }
 
-  try {
-    await Deno.stat(filePath);
-    return false;
-  } catch (error) {
-    if (error instanceof Deno.errors.NotFound) {
-      const content = await readBundledDaCheckCommand();
-      await Deno.writeTextFile(filePath, content);
-      return true;
+  if (!force) {
+    try {
+      await Deno.stat(filePath);
+      return false;
+    } catch (error) {
+      if (!(error instanceof Deno.errors.NotFound)) {
+        throw error;
+      }
     }
-    throw error;
   }
+
+  const content = await readBundledDaCheckCommand();
+  await Deno.writeTextFile(filePath, content);
+  return true;
 }
 
 /**

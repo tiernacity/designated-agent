@@ -7,18 +7,20 @@ export const integrateCommand = new Command()
   .description(
     "Add Claude Code integration (rules and slash commands)",
   )
-  .action(async () => {
-    const rulesCreated = await initClaudeRulesFile();
-    const commandCreated = await initDaCheckCommandFile();
+  .option("-u, --update", "Update bundled files even if they exist")
+  .action(async ({ update }) => {
+    const force = update ?? false;
+    const rulesCreated = await initClaudeRulesFile(".", force);
+    const commandCreated = await initDaCheckCommandFile(".", force);
 
     if (rulesCreated) {
-      console.log(`Created ${CLAUDE_RULES_FILE}`);
+      console.log(update ? `Updated ${CLAUDE_RULES_FILE}` : `Created ${CLAUDE_RULES_FILE}`);
     } else {
       console.log(`${CLAUDE_RULES_FILE} already exists`);
     }
 
     if (commandCreated) {
-      console.log(`Created ${DA_CHECK_COMMAND_FILE}`);
+      console.log(update ? `Updated ${DA_CHECK_COMMAND_FILE}` : `Created ${DA_CHECK_COMMAND_FILE}`);
     } else {
       console.log(`${DA_CHECK_COMMAND_FILE} already exists`);
     }

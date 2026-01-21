@@ -6,9 +6,10 @@ import { initTemplateFile } from "../template.ts";
 export const initCommand = new Command()
   .name("init")
   .description("Initialize .designated-agent/agents.toml")
-  .action(async () => {
+  .option("-u, --update", "Update bundled files even if they exist")
+  .action(async ({ update }) => {
     const agentsCreated = await initAgentsFile();
-    const templateCreated = await initTemplateFile();
+    const templateCreated = await initTemplateFile(".", update ?? false);
 
     if (agentsCreated) {
       console.log(`Created ${AGENTS_FILE}`);
@@ -17,7 +18,7 @@ export const initCommand = new Command()
     }
 
     if (templateCreated) {
-      console.log(`Created ${TEMPLATE_FILE}`);
+      console.log(update ? `Updated ${TEMPLATE_FILE}` : `Created ${TEMPLATE_FILE}`);
     } else {
       console.log(`${TEMPLATE_FILE} already exists`);
     }

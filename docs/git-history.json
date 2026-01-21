@@ -1,5 +1,13 @@
 [
   {
+    "hash": "7615b85aca231763c20309c95e4f8b16f760648d",
+    "short_hash": "7615b85",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T14:40:28Z",
+    "message": "feat: add --agent-guidance flag to healthcheck command\n\nDefault output is now a concise list of issues. The --agent-guidance\nflag includes detailed markdown guidance for AI agents to resolve\nthe issues, including relevant commands and instructions to ask users.\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 1
+  },
+  {
     "hash": "850721c5cf4f77e87402b44ce219880795b02c64",
     "short_hash": "850721c",
     "author": "Chris Tierney",

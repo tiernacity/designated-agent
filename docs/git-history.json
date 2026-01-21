@@ -1,5 +1,13 @@
 [
   {
+    "hash": "b163a4f6ead27dc257bbc16960434a07b0e265c7",
+    "short_hash": "b163a4f",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T14:43:54Z",
+    "message": "feat: add --path option to add command with default glob\n\nThe add command now accepts --path options to specify glob patterns for\nfiles to include. Can be specified multiple times for multiple patterns.\nIf not provided, defaults to `<dir>/**/*` to match all files in the\ndirectory.\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 3
+  },
+  {
     "hash": "7615b85aca231763c20309c95e4f8b16f760648d",
     "short_hash": "7615b85",
     "author": "Chris Tierney",

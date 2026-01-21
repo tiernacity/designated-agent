@@ -582,6 +582,28 @@
       "created_at": "2026-01-21T14:40:34.564905+00:00",
       "updated_at": "2026-01-21T14:40:34.564905+00:00",
       "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"commit\":\"7615b85\",\"confidence\":95}"
+    },
+    {
+      "id": 54,
+      "change_id": "5e95684c-4edb-4d7d-8111-8ede73d79e3d",
+      "node_type": "action",
+      "title": "Add --path option to add command with default glob",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T14:42:39.846504+00:00",
+      "updated_at": "2026-01-21T14:42:39.846504+00:00",
+      "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"confidence\":90}"
+    },
+    {
+      "id": 55,
+      "change_id": "385353d9-6867-41eb-ac26-9ce1bb105548",
+      "node_type": "outcome",
+      "title": "Add command --path option implemented: default glob, multiple paths supported",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T14:44:00.707369+00:00",
+      "updated_at": "2026-01-21T14:44:00.707369+00:00",
+      "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"commit\":\"b163a4f\",\"confidence\":95}"
     }
   ],
   "edges": [
@@ -1167,6 +1189,28 @@
       "weight": 1.0,
       "rationale": "Implementation complete",
       "created_at": "2026-01-21T14:40:34.701751+00:00"
+    },
+    {
+      "id": 54,
+      "from_node_id": 37,
+      "to_node_id": 54,
+      "from_change_id": "2888ad69-7d5f-4404-b956-ed8d2bc98af7",
+      "to_change_id": "5e95684c-4edb-4d7d-8111-8ede73d79e3d",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Enhances add command with path support",
+      "created_at": "2026-01-21T14:42:46.152523+00:00"
+    },
+    {
+      "id": 55,
+      "from_node_id": 54,
+      "to_node_id": 55,
+      "from_change_id": "5e95684c-4edb-4d7d-8111-8ede73d79e3d",
+      "to_change_id": "385353d9-6867-41eb-ac26-9ce1bb105548",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Implementation complete",
+      "created_at": "2026-01-21T14:44:00.901373+00:00"
     }
   ]
 }

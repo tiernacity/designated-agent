@@ -1,5 +1,13 @@
 [
   {
+    "hash": "e19685817e989d1d25d9bd263c6d9a901a60dcef",
+    "short_hash": "e196858",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T20:53:22Z",
+    "message": "feat: improve workflow - sub-agent self-retrieval, required delegation\n\n- Update rules template: sub-agent runs `agent instruct` itself\n- Make Task delegation REQUIRED when agents exist\n- Add \"All checks passed\" output to healthcheck\n- Remove designated-agent rules from this repo (tool development, not usage)\n- Clarify CLAUDE.md that this is the tool repo\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 7
+  },
+  {
     "hash": "2284e926e96acd2e1d2e0a5433975cf8cff39822",
     "short_hash": "2284e92",
     "author": "Chris Tierney",

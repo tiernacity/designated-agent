@@ -1,5 +1,13 @@
 [
   {
+    "hash": "3444e7b5307667f4fbfd5a42999761fdb8894780",
+    "short_hash": "3444e7b",
+    "author": "Chris Tierney",
+    "date": "2026-01-21T14:31:13Z",
+    "message": "feat: file-based agent instructions with healthcheck command\n\nInstructions are now stored as file paths (to AGENT.md files) rather than\ninline text. The add command creates directories and AGENT.md files, and\ninstruct writes content to the file. Healthcheck detects missing files,\nempty files, and orphan AGENT.md files not registered in agents.toml.\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 12
+  },
+  {
     "hash": "77240e16487b707f83cad78dce630d7f30b3fab6",
     "short_hash": "77240e1",
     "author": "Chris Tierney",

@@ -934,6 +934,50 @@
       "created_at": "2026-01-21T22:07:39.771473+00:00",
       "updated_at": "2026-01-21T22:07:39.771473+00:00",
       "metadata_json": "{\"branch\":\"feat/reading-list\",\"commit\":\"e7b3808\",\"confidence\":95}"
+    },
+    {
+      "id": 86,
+      "change_id": "d7a1c252-5437-4ae0-b8eb-b921a15c378a",
+      "node_type": "goal",
+      "title": "Add /da-check slash command with Claude-actionable healthcheck guidance",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T22:15:58.845917+00:00",
+      "updated_at": "2026-01-21T22:15:58.845917+00:00",
+      "metadata_json": "{\"branch\":\"feat/reading-list\",\"confidence\":85,\"prompt\":\"Let's make sure that claude can use our healthcheck feature. When integrating, add a slash command. Perhaps we should call it `/da-check` for now. Later we can rename it. This should use the --agent-guidance flag.\\n\\nThen we should tailor the --agent-guidance flag to provide instructions for claude to follow. After the slash command, claude might say \\\"The designated agent system is healthy\\\".\\n\\nOn the other hand, the healthcheck feedback might contain instructions such as\\n- \\\"You should INFORM the user that agent xyx has an empty reading list...\\\"\\n- \\\"You should WARN the user that agent xyz's agent file is large...\\\"\\n- \\\"You should the user that file XYZ.md is missing...\\\"\\n- After all actions on feedback, run the healthcheck command again.\\n\\nThat sort of thing.\"}"
+    },
+    {
+      "id": 87,
+      "change_id": "3d763b73-1dd1-4250-800a-fed9b84998ee",
+      "node_type": "action",
+      "title": "Add /da-check slash command to claude-rules.md",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T22:16:26.102564+00:00",
+      "updated_at": "2026-01-21T22:16:26.102564+00:00",
+      "metadata_json": "{\"branch\":\"feat/reading-list\",\"confidence\":85}"
+    },
+    {
+      "id": 88,
+      "change_id": "8759dc53-db05-453d-ac42-863a96460912",
+      "node_type": "action",
+      "title": "Rewrite formatAgentGuidance with Claude-actionable instructions",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T22:16:42.600335+00:00",
+      "updated_at": "2026-01-21T22:16:42.600335+00:00",
+      "metadata_json": "{\"branch\":\"feat/reading-list\",\"confidence\":85}"
+    },
+    {
+      "id": 89,
+      "change_id": "0949d8fb-a72d-4df1-a9bc-a1d430d0fe94",
+      "node_type": "outcome",
+      "title": "Slash command and Claude-actionable guidance implemented",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T22:18:52.824714+00:00",
+      "updated_at": "2026-01-21T22:18:52.824714+00:00",
+      "metadata_json": "{\"branch\":\"feat/reading-list\",\"confidence\":95}"
     }
   ],
   "edges": [
@@ -1882,6 +1926,61 @@
       "weight": 1.0,
       "rationale": "Implementation complete",
       "created_at": "2026-01-21T22:07:39.795713+00:00"
+    },
+    {
+      "id": 87,
+      "from_node_id": 63,
+      "to_node_id": 86,
+      "from_change_id": "cc7590d3-e6dc-4ece-ba3f-e65503f7663d",
+      "to_change_id": "d7a1c252-5437-4ae0-b8eb-b921a15c378a",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Extends Claude integration with healthcheck slash command",
+      "created_at": "2026-01-21T22:16:04.778019+00:00"
+    },
+    {
+      "id": 88,
+      "from_node_id": 86,
+      "to_node_id": 87,
+      "from_change_id": "d7a1c252-5437-4ae0-b8eb-b921a15c378a",
+      "to_change_id": "3d763b73-1dd1-4250-800a-fed9b84998ee",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "First implementation step",
+      "created_at": "2026-01-21T22:16:30.044304+00:00"
+    },
+    {
+      "id": 89,
+      "from_node_id": 86,
+      "to_node_id": 88,
+      "from_change_id": "d7a1c252-5437-4ae0-b8eb-b921a15c378a",
+      "to_change_id": "8759dc53-db05-453d-ac42-863a96460912",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Core implementation step",
+      "created_at": "2026-01-21T22:16:46.483278+00:00"
+    },
+    {
+      "id": 90,
+      "from_node_id": 87,
+      "to_node_id": 89,
+      "from_change_id": "3d763b73-1dd1-4250-800a-fed9b84998ee",
+      "to_change_id": "0949d8fb-a72d-4df1-a9bc-a1d430d0fe94",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Slash command added",
+      "created_at": "2026-01-21T22:18:57.443756+00:00"
+    },
+    {
+      "id": 91,
+      "from_node_id": 88,
+      "to_node_id": 89,
+      "from_change_id": "8759dc53-db05-453d-ac42-863a96460912",
+      "to_change_id": "0949d8fb-a72d-4df1-a9bc-a1d430d0fe94",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Guidance format updated",
+      "created_at": "2026-01-21T22:18:57.467602+00:00"
     }
   ]
 }

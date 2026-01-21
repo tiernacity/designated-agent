@@ -4,6 +4,19 @@
 Each module or directory can have its own AGENT.md file with specialized
 instructions that Claude should follow when working in that area.
 
+## Slash Commands
+
+### /da-check
+
+Run the designated-agent healthcheck and act on any issues found:
+
+```bash
+designated-agent healthcheck --agent-guidance
+```
+
+Follow the guidance in the output. After addressing issues, re-run the
+healthcheck to verify fixes and report remaining problems to the user.
+
 ## Getting Help
 
 ```bash

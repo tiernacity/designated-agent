@@ -1,12 +1,17 @@
 import { parse, stringify } from "@std/toml";
 import { globToRegExp } from "@std/path/glob-to-regexp";
-import { INSTRUCTION_FILENAME, MAX_INSTRUCTION_CHARS } from "./config.ts";
+import {
+  INSTRUCTION_FILENAME,
+  MAX_INSTRUCTION_CHARS,
+  MAX_READING_LIST_CHARS,
+} from "./config.ts";
 
 /** Agent spec configuration */
 export interface AgentSpec {
   name: string;
   instruction: string;
   paths: string[];
+  required_reading: string[];
 }
 
 /** Wrapper for TOML file structure */
@@ -21,7 +26,11 @@ export const AGENTS_FILE = `${AGENTS_DIR}/agents.toml`;
 /** Parse agents.toml content into array of specs */
 export function parseAgentsToml(content: string): AgentSpec[] {
   const parsed = parse(content) as AgentsFile;
-  return parsed.agents ?? [];
+  // Ensure required_reading defaults to empty array if not present
+  return (parsed.agents ?? []).map((agent) => ({
+    ...agent,
+    required_reading: agent.required_reading ?? [],
+  }));
 }
 
 /** Stringify array of specs to TOML format */
@@ -38,11 +47,12 @@ export function addAgent(
   name: string,
   instruction: string,
   paths: string[] = [],
+  required_reading: string[] = [],
 ): AgentSpec[] {
   if (specs.some((s) => s.name === name)) {
     throw new Error(`Agent '${name}' already exists`);
   }
-  return [...specs, { name, instruction, paths }];
+  return [...specs, { name, instruction, paths, required_reading }];
 }
 
 /** Remove an agent spec by name */
@@ -78,6 +88,21 @@ export function updatePaths(
   return updated;
 }
 
+/** Update an agent's required reading list */
+export function updateReadingList(
+  specs: AgentSpec[],
+  name: string,
+  required_reading: string[],
+): AgentSpec[] {
+  const index = specs.findIndex((s) => s.name === name);
+  if (index === -1) {
+    throw new Error(`Agent '${name}' not found`);
+  }
+  const updated = [...specs];
+  updated[index] = { ...specs[index], required_reading };
+  return updated;
+}
+
 /** Check if instruction file exists (relative to repo root) */
 export async function instructionFileExists(
   instructionPath: string,
@@ -106,11 +131,23 @@ export async function readInstructionFile(
   return await Deno.readTextFile(fullPath);
 }
 
+/** Healthcheck issue severity */
+export type IssueSeverity = "error" | "warning";
+
 /** Healthcheck issue types */
 export interface HealthcheckIssue {
-  type: "missing_file" | "orphan_file" | "empty_file" | "oversized_file";
+  type:
+    | "missing_instruction"
+    | "missing_reading"
+    | "orphan_file"
+    | "empty_file"
+    | "oversized_instruction"
+    | "oversized_reading_list";
+  severity: IssueSeverity;
   path: string;
-  /** Character count for oversized_file issues */
+  /** Agent name for reading list issues */
+  agentName?: string;
+  /** Character count for oversized issues */
   charCount?: number;
 }
 
@@ -174,10 +211,54 @@ export async function getInstructionCharCount(
   }
 }
 
+/** Check if a file exists */
+export async function fileExists(
+  filePath: string,
+  basePath: string = ".",
+): Promise<boolean> {
+  const fullPath = `${basePath}/${filePath}`;
+  try {
+    await Deno.stat(fullPath);
+    return true;
+  } catch (error) {
+    if (error instanceof Deno.errors.NotFound) {
+      return false;
+    }
+    throw error;
+  }
+}
+
+/** Get character count of a file */
+export async function getFileCharCount(
+  filePath: string,
+  basePath: string = ".",
+): Promise<number> {
+  const fullPath = `${basePath}/${filePath}`;
+  try {
+    const content = await Deno.readTextFile(fullPath);
+    return content.length;
+  } catch {
+    return 0;
+  }
+}
+
+/** Get total character count for all reading list files */
+export async function getReadingListCharCount(
+  readingList: string[],
+  basePath: string = ".",
+): Promise<number> {
+  let total = 0;
+  for (const file of readingList) {
+    total += await getFileCharCount(file, basePath);
+  }
+  return total;
+}
+
 /** Run healthcheck on agents.toml */
 export async function healthcheck(
   specs: AgentSpec[],
   basePath: string = ".",
+  maxReadingListChars: number = MAX_READING_LIST_CHARS,
 ): Promise<HealthcheckIssue[]> {
   const issues: HealthcheckIssue[] = [];
 
@@ -188,41 +269,81 @@ export async function healthcheck(
       referencedPaths.add(agent.instruction);
       const exists = await instructionFileExists(agent.instruction, basePath);
       if (!exists) {
+        // Missing AGENT.md is an ERROR - integrity issue
         issues.push({
-          type: "missing_file",
+          type: "missing_instruction",
+          severity: "error",
           path: agent.instruction,
+          agentName: agent.name,
         });
       } else {
         const isEmpty = await instructionFileEmpty(agent.instruction, basePath);
         if (isEmpty) {
+          // Empty instruction is a WARNING
           issues.push({
             type: "empty_file",
+            severity: "warning",
             path: agent.instruction,
+            agentName: agent.name,
           });
         } else {
-          // Check for oversized files
+          // Check for oversized files - WARNING
           const charCount = await getInstructionCharCount(
             agent.instruction,
             basePath,
           );
           if (charCount > MAX_INSTRUCTION_CHARS) {
             issues.push({
-              type: "oversized_file",
+              type: "oversized_instruction",
+              severity: "warning",
               path: agent.instruction,
+              agentName: agent.name,
               charCount,
             });
           }
         }
       }
     }
+
+    // Check required reading files
+    for (const readingFile of agent.required_reading) {
+      const exists = await fileExists(readingFile, basePath);
+      if (!exists) {
+        // Missing reading list file is an ERROR - integrity issue
+        issues.push({
+          type: "missing_reading",
+          severity: "error",
+          path: readingFile,
+          agentName: agent.name,
+        });
+      }
+    }
+
+    // Check total reading list size
+    if (maxReadingListChars > 0 && agent.required_reading.length > 0) {
+      const totalChars = await getReadingListCharCount(
+        agent.required_reading,
+        basePath,
+      );
+      if (totalChars > maxReadingListChars) {
+        issues.push({
+          type: "oversized_reading_list",
+          severity: "warning",
+          path: agent.name,
+          agentName: agent.name,
+          charCount: totalChars,
+        });
+      }
+    }
   }
 
-  // Find orphan AGENT.md files
+  // Find orphan AGENT.md files - WARNING (can be cleaned up)
   const foundFiles = await findInstructionFiles(basePath);
   for (const file of foundFiles) {
     if (!referencedPaths.has(file)) {
       issues.push({
         type: "orphan_file",
+        severity: "warning",
         path: file,
       });
     }

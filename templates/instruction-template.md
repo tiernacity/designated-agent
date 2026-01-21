@@ -1,6 +1,6 @@
 # Agent: {{name}}
 
-## Instruction
+{{required_reading_section}}## Instruction
 
 {{instruction}}
 

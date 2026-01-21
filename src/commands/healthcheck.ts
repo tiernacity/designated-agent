@@ -4,43 +4,79 @@ import {
   type HealthcheckIssue,
   readAgentsFile,
 } from "../agents.ts";
-import { MAX_INSTRUCTION_CHARS } from "../config.ts";
+import { MAX_INSTRUCTION_CHARS, MAX_READING_LIST_CHARS } from "../config.ts";
 
 function formatIssuesList(issues: HealthcheckIssue[]): string {
   const lines: string[] = [];
+  const errors = issues.filter((i) => i.severity === "error");
+  const warnings = issues.filter((i) => i.severity === "warning");
 
-  const missingFiles = issues.filter((i) => i.type === "missing_file");
-  const emptyFiles = issues.filter((i) => i.type === "empty_file");
-  const orphanFiles = issues.filter((i) => i.type === "orphan_file");
-  const oversizedFiles = issues.filter((i) => i.type === "oversized_file");
+  if (errors.length > 0) {
+    lines.push("ERRORS (must be fixed):");
 
-  if (missingFiles.length > 0) {
-    lines.push("Missing instruction files:");
-    for (const issue of missingFiles) {
-      lines.push(`  ${issue.path}`);
-    }
-  }
-
-  if (emptyFiles.length > 0) {
-    lines.push("Empty instruction files:");
-    for (const issue of emptyFiles) {
-      lines.push(`  ${issue.path}`);
-    }
-  }
-
-  if (oversizedFiles.length > 0) {
-    lines.push(
-      `Oversized instruction files (>${MAX_INSTRUCTION_CHARS} chars):`,
+    const missingInstruction = errors.filter(
+      (i) => i.type === "missing_instruction",
     );
-    for (const issue of oversizedFiles) {
-      lines.push(`  ${issue.path} (${issue.charCount} chars)`);
+    const missingReading = errors.filter((i) => i.type === "missing_reading");
+
+    if (missingInstruction.length > 0) {
+      lines.push("  Missing instruction files:");
+      for (const issue of missingInstruction) {
+        lines.push(`    ${issue.path}`);
+      }
+    }
+
+    if (missingReading.length > 0) {
+      lines.push("  Missing required reading files:");
+      for (const issue of missingReading) {
+        lines.push(`    ${issue.path} (agent: ${issue.agentName})`);
+      }
     }
   }
 
-  if (orphanFiles.length > 0) {
-    lines.push("Orphan instruction files:");
-    for (const issue of orphanFiles) {
-      lines.push(`  ${issue.path}`);
+  if (warnings.length > 0) {
+    if (errors.length > 0) lines.push("");
+    lines.push("WARNINGS:");
+
+    const emptyFiles = warnings.filter((i) => i.type === "empty_file");
+    const orphanFiles = warnings.filter((i) => i.type === "orphan_file");
+    const oversizedInstruction = warnings.filter(
+      (i) => i.type === "oversized_instruction",
+    );
+    const oversizedReadingList = warnings.filter(
+      (i) => i.type === "oversized_reading_list",
+    );
+
+    if (emptyFiles.length > 0) {
+      lines.push("  Empty instruction files:");
+      for (const issue of emptyFiles) {
+        lines.push(`    ${issue.path}`);
+      }
+    }
+
+    if (oversizedInstruction.length > 0) {
+      lines.push(
+        `  Oversized instruction files (>${MAX_INSTRUCTION_CHARS} chars):`,
+      );
+      for (const issue of oversizedInstruction) {
+        lines.push(`    ${issue.path} (${issue.charCount} chars)`);
+      }
+    }
+
+    if (oversizedReadingList.length > 0) {
+      lines.push(
+        `  Oversized reading lists (>${MAX_READING_LIST_CHARS} chars total):`,
+      );
+      for (const issue of oversizedReadingList) {
+        lines.push(`    ${issue.agentName} (${issue.charCount} chars)`);
+      }
+    }
+
+    if (orphanFiles.length > 0) {
+      lines.push("  Orphan instruction files (can be cleaned up):");
+      for (const issue of orphanFiles) {
+        lines.push(`    ${issue.path}`);
+      }
     }
   }
 
@@ -49,60 +85,107 @@ function formatIssuesList(issues: HealthcheckIssue[]): string {
 
 function formatAgentGuidance(issues: HealthcheckIssue[]): string {
   const lines: string[] = [];
+  const errors = issues.filter((i) => i.severity === "error");
+  const warnings = issues.filter((i) => i.severity === "warning");
 
-  const missingFiles = issues.filter((i) => i.type === "missing_file");
-  const emptyFiles = issues.filter((i) => i.type === "empty_file");
-  const orphanFiles = issues.filter((i) => i.type === "orphan_file");
-  const oversizedFiles = issues.filter((i) => i.type === "oversized_file");
-
-  if (missingFiles.length > 0) {
-    lines.push("## Missing instruction files");
+  if (errors.length > 0) {
+    lines.push("# ERRORS (must be fixed before proceeding)");
     lines.push("");
-    lines.push(
-      "The following instruction files are referenced in agents.toml but do not exist:",
+
+    const missingInstruction = errors.filter(
+      (i) => i.type === "missing_instruction",
     );
-    lines.push("");
-    for (const issue of missingFiles) {
-      lines.push(`- ${issue.path}`);
+    const missingReading = errors.filter((i) => i.type === "missing_reading");
+
+    if (missingInstruction.length > 0) {
+      lines.push("## Missing instruction files");
+      lines.push("");
+      lines.push(
+        "The following instruction files are referenced in agents.toml but do not exist:",
+      );
+      lines.push("");
+      for (const issue of missingInstruction) {
+        lines.push(`- ${issue.path}`);
+      }
+      lines.push("");
     }
-    lines.push("");
+
+    if (missingReading.length > 0) {
+      lines.push("## Missing required reading files");
+      lines.push("");
+      lines.push(
+        "The following required reading files are referenced but do not exist:",
+      );
+      lines.push("");
+      for (const issue of missingReading) {
+        lines.push(`- ${issue.path} (agent: ${issue.agentName})`);
+      }
+      lines.push("");
+    }
   }
 
-  if (emptyFiles.length > 0) {
-    lines.push("## Empty instruction files");
+  if (warnings.length > 0) {
+    lines.push("# WARNINGS");
     lines.push("");
-    lines.push("The following instruction files exist but have no content:");
-    lines.push("");
-    for (const issue of emptyFiles) {
-      lines.push(`- ${issue.path}`);
-    }
-    lines.push("");
-  }
 
-  if (oversizedFiles.length > 0) {
-    lines.push("## Oversized instruction files");
-    lines.push("");
-    lines.push(
-      `The following instruction files exceed the ${MAX_INSTRUCTION_CHARS} character limit:`,
+    const emptyFiles = warnings.filter((i) => i.type === "empty_file");
+    const orphanFiles = warnings.filter((i) => i.type === "orphan_file");
+    const oversizedInstruction = warnings.filter(
+      (i) => i.type === "oversized_instruction",
     );
-    lines.push("");
-    for (const issue of oversizedFiles) {
-      lines.push(`- ${issue.path} (${issue.charCount} chars)`);
-    }
-    lines.push("");
-  }
+    const oversizedReadingList = warnings.filter(
+      (i) => i.type === "oversized_reading_list",
+    );
 
-  if (orphanFiles.length > 0) {
-    lines.push("## Orphan instruction files");
-    lines.push("");
-    lines.push(
-      "The following AGENT.md files exist but are not referenced in agents.toml:",
-    );
-    lines.push("");
-    for (const issue of orphanFiles) {
-      lines.push(`- ${issue.path}`);
+    if (emptyFiles.length > 0) {
+      lines.push("## Empty instruction files");
+      lines.push("");
+      lines.push("The following instruction files exist but have no content:");
+      lines.push("");
+      for (const issue of emptyFiles) {
+        lines.push(`- ${issue.path}`);
+      }
+      lines.push("");
     }
-    lines.push("");
+
+    if (oversizedInstruction.length > 0) {
+      lines.push("## Oversized instruction files");
+      lines.push("");
+      lines.push(
+        `The following instruction files exceed the ${MAX_INSTRUCTION_CHARS} character limit:`,
+      );
+      lines.push("");
+      for (const issue of oversizedInstruction) {
+        lines.push(`- ${issue.path} (${issue.charCount} chars)`);
+      }
+      lines.push("");
+    }
+
+    if (oversizedReadingList.length > 0) {
+      lines.push("## Oversized reading lists");
+      lines.push("");
+      lines.push(
+        `The following agents have reading lists exceeding ${MAX_READING_LIST_CHARS} chars total:`,
+      );
+      lines.push("");
+      for (const issue of oversizedReadingList) {
+        lines.push(`- ${issue.agentName} (${issue.charCount} chars)`);
+      }
+      lines.push("");
+    }
+
+    if (orphanFiles.length > 0) {
+      lines.push("## Orphan instruction files");
+      lines.push("");
+      lines.push(
+        "The following AGENT.md files exist but are not referenced in agents.toml:",
+      );
+      lines.push("");
+      for (const issue of orphanFiles) {
+        lines.push(`- ${issue.path}`);
+      }
+      lines.push("");
+    }
   }
 
   lines.push("---");
@@ -112,12 +195,29 @@ function formatAgentGuidance(issues: HealthcheckIssue[]): string {
   lines.push("Relevant commands:");
   lines.push("");
 
-  if (missingFiles.length > 0) {
+  const missingInstruction = errors.filter(
+    (i) => i.type === "missing_instruction",
+  );
+  const missingReading = errors.filter((i) => i.type === "missing_reading");
+  const emptyFiles = warnings.filter((i) => i.type === "empty_file");
+  const orphanFiles = warnings.filter((i) => i.type === "orphan_file");
+  const oversizedInstruction = warnings.filter(
+    (i) => i.type === "oversized_instruction",
+  );
+
+  if (missingInstruction.length > 0) {
     lines.push(
       "- Create missing file: `mkdir -p <dir> && touch <dir>/AGENT.md`",
     );
     lines.push(
       "- Remove agent with missing file: `designated-agent remove <name>`",
+    );
+  }
+
+  if (missingReading.length > 0) {
+    lines.push("- Create missing reading file or update reading list");
+    lines.push(
+      "- Update reading list: `designated-agent reading <name> [files...]`",
     );
   }
 
@@ -127,7 +227,7 @@ function formatAgentGuidance(issues: HealthcheckIssue[]): string {
     );
   }
 
-  if (oversizedFiles.length > 0) {
+  if (oversizedInstruction.length > 0) {
     lines.push(
       "- Reduce file size: Edit the AGENT.md file to be more concise",
     );
@@ -167,5 +267,8 @@ export const healthcheckCommand = new Command()
     } else {
       console.log(formatIssuesList(issues));
     }
-    Deno.exit(1);
+
+    // Exit with error code only if there are actual errors (not just warnings)
+    const hasErrors = issues.some((i) => i.severity === "error");
+    Deno.exit(hasErrors ? 1 : 0);
   });

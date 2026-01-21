@@ -868,6 +868,39 @@
       "created_at": "2026-01-21T20:57:07.369567+00:00",
       "updated_at": "2026-01-21T20:57:07.369567+00:00",
       "metadata_json": "{\"branch\":\"feat/agent-instruction\",\"commit\":\"fd34386\",\"confidence\":95}"
+    },
+    {
+      "id": 80,
+      "change_id": "d14a9c08-0d24-4295-95f3-755c72efcce2",
+      "node_type": "goal",
+      "title": "Implement required_reading lists for agents",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T21:44:08.844278+00:00",
+      "updated_at": "2026-01-21T21:44:08.844278+00:00",
+      "metadata_json": "{\"branch\":\"feat/reading-list\",\"confidence\":90,\"prompt\":\"I think our github issues #1 and #2 are complete. At least in first iteration. Check them please, them close them if appropriate. Our next goal is issue #5, reading lists. Once you're ready, ask me about the feature\\n\\n[After Q&A about the feature:]\\n\\n1. Let's add explicit commands for managing the reading lists. For now, make sure we show the reading list in \\\"list\\\" and \\\"show\\\" commands. The field in the spec, should be called \\\"required_reading\\\"\\n\\n2. Explicit file paths only. The list is an array. One file per entry. The lists will include design information for a specific module or directory. They may also include summarised architecture information or information about related modules. These files can be managed centrally where they are required. But FOR NOW, we just want to ensure that task agents will read the documents they need to. We will add \\\"management\\\" and evaluation capabilities for these documents later. We will attempt to be not too opinionated about their structure.\\n\\n3. We need to add something to the healthcheck. Missing AGENT.md or reading list files are an *error*. Orphaned AGENT.md files are a *warning*. Token/character limits are *warnings* for now.\\n\\nagent instruct: list the files. Be clear that they are required reading, before proceeding with anything else.\"}"
+    },
+    {
+      "id": 81,
+      "change_id": "d4b8c000-847f-480a-b9e2-02d0000457c1",
+      "node_type": "action",
+      "title": "Add required_reading field to AgentSpec",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T21:44:57.960222+00:00",
+      "updated_at": "2026-01-21T21:44:57.960222+00:00",
+      "metadata_json": "{\"branch\":\"feat/reading-list\",\"confidence\":85}"
+    },
+    {
+      "id": 82,
+      "change_id": "144450ba-1d1e-4d8a-bf7c-fa4a25e8ec75",
+      "node_type": "outcome",
+      "title": "required_reading feature implemented: 55 tests passing",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-21T21:51:20.970474+00:00",
+      "updated_at": "2026-01-21T21:51:20.970474+00:00",
+      "metadata_json": "{\"branch\":\"feat/reading-list\",\"confidence\":95}"
     }
   ],
   "edges": [
@@ -1750,6 +1783,28 @@
       "weight": 1.0,
       "rationale": "Addresses feedback friction point",
       "created_at": "2026-01-21T20:57:11.763126+00:00"
+    },
+    {
+      "id": 81,
+      "from_node_id": 80,
+      "to_node_id": 81,
+      "from_change_id": "d14a9c08-0d24-4295-95f3-755c72efcce2",
+      "to_change_id": "d4b8c000-847f-480a-b9e2-02d0000457c1",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "First implementation step",
+      "created_at": "2026-01-21T21:45:02.331183+00:00"
+    },
+    {
+      "id": 82,
+      "from_node_id": 81,
+      "to_node_id": 82,
+      "from_change_id": "d4b8c000-847f-480a-b9e2-02d0000457c1",
+      "to_change_id": "144450ba-1d1e-4d8a-bf7c-fa4a25e8ec75",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Implementation complete",
+      "created_at": "2026-01-21T21:51:25.271270+00:00"
     }
   ]
 }

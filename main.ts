@@ -6,6 +6,7 @@ import { removeCommand } from "./src/commands/remove.ts";
 import { showCommand } from "./src/commands/show.ts";
 import { instructCommand } from "./src/commands/instruct.ts";
 import { pathsCommand } from "./src/commands/paths.ts";
+import { readingCommand } from "./src/commands/reading.ts";
 import { healthcheckCommand } from "./src/commands/healthcheck.ts";
 import { agentCommand } from "./src/commands/agent.ts";
 import { matchCommand } from "./src/commands/match.ts";
@@ -32,6 +33,7 @@ const cli = new Command()
   .command("show", showCommand)
   .command("instruct", instructCommand)
   .command("paths", pathsCommand)
+  .command("reading", readingCommand)
   .command("healthcheck", healthcheckCommand)
   .command("agent", agentCommand)
   .command("match", matchCommand)

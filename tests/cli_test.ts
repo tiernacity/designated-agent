@@ -227,7 +227,7 @@ Deno.test("healthcheck - succeeds when all files present and non-empty", async (
   }
 });
 
-Deno.test("healthcheck - reports empty instruction files", async () => {
+Deno.test("healthcheck - reports empty instruction files as warning", async () => {
   const tempDir = await Deno.makeTempDir();
   try {
     await runCli(tempDir, ["init"]);
@@ -235,7 +235,9 @@ Deno.test("healthcheck - reports empty instruction files", async () => {
     // File is created empty by add command
 
     const result = await runCli(tempDir, ["healthcheck"]);
-    assertEquals(result.code, 1);
+    // Warnings don't cause exit code 1
+    assertEquals(result.code, 0);
+    assertStringIncludes(result.stdout, "WARNINGS:");
     assertStringIncludes(result.stdout, "Empty instruction files");
     assertStringIncludes(result.stdout, "test-agent/AGENT.md");
   } finally {
@@ -243,7 +245,7 @@ Deno.test("healthcheck - reports empty instruction files", async () => {
   }
 });
 
-Deno.test("healthcheck - reports missing instruction files", async () => {
+Deno.test("healthcheck - reports missing instruction files as error", async () => {
   const tempDir = await Deno.makeTempDir();
   try {
     await runCli(tempDir, ["init"]);
@@ -253,7 +255,9 @@ Deno.test("healthcheck - reports missing instruction files", async () => {
     await Deno.remove(`${tempDir}/test-agent/AGENT.md`);
 
     const result = await runCli(tempDir, ["healthcheck"]);
+    // Missing files are errors - exit code 1
     assertEquals(result.code, 1);
+    assertStringIncludes(result.stdout, "ERRORS");
     assertStringIncludes(result.stdout, "Missing instruction files");
     assertStringIncludes(result.stdout, "test-agent/AGENT.md");
   } finally {
@@ -261,7 +265,7 @@ Deno.test("healthcheck - reports missing instruction files", async () => {
   }
 });
 
-Deno.test("healthcheck - reports orphan AGENT.md files", async () => {
+Deno.test("healthcheck - reports orphan AGENT.md files as warning", async () => {
   const tempDir = await Deno.makeTempDir();
   try {
     await runCli(tempDir, ["init"]);
@@ -271,7 +275,9 @@ Deno.test("healthcheck - reports orphan AGENT.md files", async () => {
     await Deno.writeTextFile(`${tempDir}/orphan/AGENT.md`, "Orphan content");
 
     const result = await runCli(tempDir, ["healthcheck"]);
-    assertEquals(result.code, 1);
+    // Warnings don't cause exit code 1
+    assertEquals(result.code, 0);
+    assertStringIncludes(result.stdout, "WARNINGS:");
     assertStringIncludes(result.stdout, "Orphan instruction files");
     assertStringIncludes(result.stdout, "orphan/AGENT.md");
   } finally {

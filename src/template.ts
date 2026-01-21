@@ -33,12 +33,29 @@ export function buildTemplateVars(
   name: string,
   instruction: string,
   paths: string[],
+  required_reading: string[] = [],
 ): Record<string, string> {
+  const hasReading = required_reading.length > 0;
   return {
     name,
     instruction,
     paths: paths.join(", "),
     paths_list: paths.map((p) => `- ${p}`).join("\n"),
+    required_reading: required_reading.join(", "),
+    required_reading_list: required_reading.map((p) => `- ${p}`).join("\n"),
+    required_reading_section: hasReading
+      ? `## REQUIRED READING
+
+**You MUST read the following files before proceeding with any work:**
+
+${required_reading.map((p) => `- ${p}`).join("\n")}
+
+Read these files now. They contain essential context, design decisions, and constraints for your task.
+
+---
+
+`
+      : "",
   };
 }
 

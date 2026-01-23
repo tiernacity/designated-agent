@@ -9,9 +9,17 @@ import {
 /** Agent spec configuration */
 export interface AgentSpec {
   name: string;
+  description: string;
   instruction: string;
   paths: string[];
   required_reading: string[];
+}
+
+/** Generate default description from instruction path */
+export function defaultDescription(instructionPath: string): string {
+  // Extract directory from instruction path (e.g., "src/cli/AGENT.md" -> "src/cli")
+  const dir = instructionPath.replace(/\/AGENT\.md$/, "");
+  return `Work on files in ${dir}/`;
 }
 
 /** Wrapper for TOML file structure */
@@ -26,9 +34,10 @@ export const AGENTS_FILE = `${AGENTS_DIR}/agents.toml`;
 /** Parse agents.toml content into array of specs */
 export function parseAgentsToml(content: string): AgentSpec[] {
   const parsed = parse(content) as AgentsFile;
-  // Ensure required_reading defaults to empty array if not present
+  // Ensure required_reading defaults to empty array and description has a default
   return (parsed.agents ?? []).map((agent) => ({
     ...agent,
+    description: agent.description ?? defaultDescription(agent.instruction),
     required_reading: agent.required_reading ?? [],
   }));
 }
@@ -48,11 +57,18 @@ export function addAgent(
   instruction: string,
   paths: string[] = [],
   required_reading: string[] = [],
+  description?: string,
 ): AgentSpec[] {
   if (specs.some((s) => s.name === name)) {
     throw new Error(`Agent '${name}' already exists`);
   }
-  return [...specs, { name, instruction, paths, required_reading }];
+  return [...specs, {
+    name,
+    description: description ?? defaultDescription(instruction),
+    instruction,
+    paths,
+    required_reading,
+  }];
 }
 
 /** Remove an agent spec by name */
@@ -100,6 +116,21 @@ export function updateReadingList(
   }
   const updated = [...specs];
   updated[index] = { ...specs[index], required_reading };
+  return updated;
+}
+
+/** Update an agent's description */
+export function updateDescription(
+  specs: AgentSpec[],
+  name: string,
+  description: string,
+): AgentSpec[] {
+  const index = specs.findIndex((s) => s.name === name);
+  if (index === -1) {
+    throw new Error(`Agent '${name}' not found`);
+  }
+  const updated = [...specs];
+  updated[index] = { ...specs[index], description };
   return updated;
 }
 

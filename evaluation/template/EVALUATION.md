@@ -23,7 +23,7 @@ For each command, note:
 Example format:
 ```
 1. `designated-agent list` - To see available agents at session start
-2. `designated-agent match src/core/mod.ts` - To find agent for core module
+2. `designated-agent agent roles` - To see available roles before delegating
 ...
 ```
 

@@ -10,7 +10,6 @@ import { describeCommand } from "./src/commands/describe.ts";
 import { readingCommand } from "./src/commands/reading.ts";
 import { healthcheckCommand } from "./src/commands/healthcheck.ts";
 import { agentCommand } from "./src/commands/agent.ts";
-import { matchCommand } from "./src/commands/match.ts";
 import { integrateCommand } from "./src/commands/integrate.ts";
 import { deintegrateCommand } from "./src/commands/deintegrate.ts";
 
@@ -38,7 +37,6 @@ const cli = new Command()
   .command("reading", readingCommand)
   .command("healthcheck", healthcheckCommand)
   .command("agent", agentCommand)
-  .command("match", matchCommand)
   .command("integrate", integrateCommand)
   .command("deintegrate", deintegrateCommand);
 

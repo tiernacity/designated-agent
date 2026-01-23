@@ -91,8 +91,7 @@ Use `deno task dev` to run in development.
 This project uses designated-agent for module-specific instructions. See
 `.claude/rules/designated-agent.md` for the required workflow.
 
-Before working on any code, check for relevant agents: \`\`\`bash da match
-<path> \`\`\`
+Run `designated-agent list` to see available agents.
 ```
 
 ### EVALUATION.md Content

@@ -1,5 +1,6 @@
 import { Command } from "@cliffy/command";
 import { agentInstructCommand } from "./agent/instruct.ts";
+import { agentRolesCommand } from "./agent/roles.ts";
 
 export const agentCommand = new Command()
   .name("agent")
@@ -7,4 +8,5 @@ export const agentCommand = new Command()
   .action(function () {
     this.showHelp();
   })
-  .command("instruct", agentInstructCommand);
+  .command("instruct", agentInstructCommand)
+  .command("roles", agentRolesCommand);

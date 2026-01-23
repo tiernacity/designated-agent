@@ -1,15 +1,17 @@
 import { Command } from "@cliffy/command";
 import { AGENTS_FILE, initAgentsFile } from "../agents.ts";
-import { TEMPLATE_FILE } from "../config.ts";
-import { initTemplateFile } from "../template.ts";
+import { TEMPLATES_DIR } from "../config.ts";
+import { initTemplatesDirectory } from "../template.ts";
 
 export const initCommand = new Command()
   .name("init")
-  .description("Initialize .designated-agent/agents.toml")
-  .option("-u, --update", "Update bundled files even if they exist")
+  .description(
+    "Initialize .designated-agent directory with agents.toml and role templates",
+  )
+  .option("-u, --update", "Update bundled templates even if they exist")
   .action(async ({ update }) => {
     const agentsCreated = await initAgentsFile();
-    const templateCreated = await initTemplateFile(".", update ?? false);
+    const templates = await initTemplatesDirectory(".", update ?? false);
 
     if (agentsCreated) {
       console.log(`Created ${AGENTS_FILE}`);
@@ -17,11 +19,13 @@ export const initCommand = new Command()
       console.log(`${AGENTS_FILE} already exists`);
     }
 
-    if (templateCreated) {
+    if (templates.created.length > 0) {
+      const verb = update ? "Updated" : "Created";
       console.log(
-        update ? `Updated ${TEMPLATE_FILE}` : `Created ${TEMPLATE_FILE}`,
+        `${verb} ${TEMPLATES_DIR}/ with ${templates.created.length} role templates`,
       );
-    } else {
-      console.log(`${TEMPLATE_FILE} already exists`);
+    }
+    if (templates.skipped.length > 0 && templates.created.length === 0) {
+      console.log(`${TEMPLATES_DIR}/ already exists with all templates`);
     }
   });

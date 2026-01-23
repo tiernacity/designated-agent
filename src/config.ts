@@ -22,8 +22,24 @@ export const MAX_INSTRUCTION_CHARS = 8000;
  */
 export const MAX_READING_LIST_CHARS = 32000;
 
-/** Path to template file in user's project */
-export const TEMPLATE_FILE = ".designated-agent/instruction-template.md";
+/** Path to templates directory in user's project */
+export const TEMPLATES_DIR = ".designated-agent/templates";
+
+/** Predefined role names (bundled templates) */
+export const PREDEFINED_ROLES = [
+  "default",
+  "design",
+  "implement",
+  "review-code",
+  "review-design",
+  "info",
+] as const;
+
+/** Type for predefined roles */
+export type PredefinedRole = typeof PREDEFINED_ROLES[number];
+
+/** Default role when none specified */
+export const DEFAULT_ROLE: PredefinedRole = "default";
 
 /** Path to Claude rules file in user's project */
 export const CLAUDE_RULES_FILE = ".claude/rules/designated-agent.md";

@@ -2,13 +2,16 @@ import { Eta } from "eta";
 import {
   CLAUDE_RULES_FILE,
   DA_CHECK_COMMAND_FILE,
-  TEMPLATE_FILE,
+  DEFAULT_ROLE,
+  PREDEFINED_ROLES,
+  type PredefinedRole,
+  TEMPLATES_DIR,
 } from "./config.ts";
 import { AGENTS_DIR } from "./agents.ts";
 
-/** Path to bundled template file relative to this module */
-const BUNDLED_TEMPLATE_PATH = new URL(
-  "../templates/instruction-template.md",
+/** Path to bundled role templates directory */
+const BUNDLED_ROLES_DIR = new URL(
+  "../templates/roles/",
   import.meta.url,
 );
 
@@ -39,6 +42,23 @@ export interface TemplateData {
   paths: string[];
   required_reading: string[];
 }
+
+/** Role information for listing */
+export interface RoleInfo {
+  name: string;
+  description: string;
+  source: "bundled" | "custom";
+}
+
+/** Role descriptions for predefined roles */
+const ROLE_DESCRIPTIONS: Record<PredefinedRole, string> = {
+  default: "General purpose agent",
+  design: "Designing and planning changes",
+  implement: "Implementing code changes",
+  "review-code": "Reviewing code for quality and correctness",
+  "review-design": "Reviewing designs and architecture",
+  info: "Gathering information and answering questions",
+};
 
 /**
  * Render a template string with Eta.
@@ -75,30 +95,35 @@ export function buildTemplateVars(
 }
 
 /**
- * Read template file from filesystem.
- * Throws if file doesn't exist.
+ * Read a role template with fallback resolution.
+ * Priority: user override > bundled > error
  */
-export async function readTemplateFile(
+export async function readRoleTemplate(
+  role: string,
   basePath: string = ".",
 ): Promise<string> {
-  const filePath = `${basePath}/${TEMPLATE_FILE}`;
+  // Try user override first
+  const userPath = `${basePath}/${TEMPLATES_DIR}/${role}.md`;
   try {
-    return await Deno.readTextFile(filePath);
+    return await Deno.readTextFile(userPath);
+  } catch (error) {
+    if (!(error instanceof Deno.errors.NotFound)) {
+      throw error;
+    }
+  }
+
+  // Try bundled template
+  const bundledPath = new URL(`${role}.md`, BUNDLED_ROLES_DIR);
+  try {
+    return await Deno.readTextFile(bundledPath);
   } catch (error) {
     if (error instanceof Deno.errors.NotFound) {
       throw new Error(
-        `${TEMPLATE_FILE} not found. Run 'designated-agent init' first.`,
+        `Role '${role}' not found. Run 'da agent roles' to list available roles.`,
       );
     }
     throw error;
   }
-}
-
-/**
- * Read the bundled template from this package.
- */
-async function readBundledTemplate(): Promise<string> {
-  return await Deno.readTextFile(BUNDLED_TEMPLATE_PATH);
 }
 
 /**
@@ -116,38 +141,116 @@ async function readBundledDaCheckCommand(): Promise<string> {
 }
 
 /**
- * Initialize template file by copying from bundled template (idempotent).
- * Returns true if file was created/updated, false if it already existed.
+ * Initialize templates directory with all bundled role templates.
+ * Returns the number of templates created/updated.
  */
-export async function initTemplateFile(
+export async function initTemplatesDirectory(
   basePath: string = ".",
   force: boolean = false,
-): Promise<boolean> {
-  const dirPath = `${basePath}/${AGENTS_DIR}`;
-  const filePath = `${basePath}/${TEMPLATE_FILE}`;
+): Promise<{ created: string[]; skipped: string[] }> {
+  const agentsDir = `${basePath}/${AGENTS_DIR}`;
+  const templatesDir = `${basePath}/${TEMPLATES_DIR}`;
 
+  // Ensure directories exist
   try {
-    await Deno.mkdir(dirPath, { recursive: true });
+    await Deno.mkdir(agentsDir, { recursive: true });
   } catch (error) {
     if (!(error instanceof Deno.errors.AlreadyExists)) {
       throw error;
     }
   }
 
-  if (!force) {
-    try {
-      await Deno.stat(filePath);
-      return false;
-    } catch (error) {
-      if (!(error instanceof Deno.errors.NotFound)) {
-        throw error;
-      }
+  try {
+    await Deno.mkdir(templatesDir, { recursive: true });
+  } catch (error) {
+    if (!(error instanceof Deno.errors.AlreadyExists)) {
+      throw error;
     }
   }
 
-  const content = await readBundledTemplate();
-  await Deno.writeTextFile(filePath, content);
-  return true;
+  const created: string[] = [];
+  const skipped: string[] = [];
+
+  // Copy all predefined role templates
+  for (const role of PREDEFINED_ROLES) {
+    const destPath = `${templatesDir}/${role}.md`;
+    const bundledPath = new URL(`${role}.md`, BUNDLED_ROLES_DIR);
+
+    // Check if file already exists
+    if (!force) {
+      try {
+        await Deno.stat(destPath);
+        skipped.push(role);
+        continue;
+      } catch (error) {
+        if (!(error instanceof Deno.errors.NotFound)) {
+          throw error;
+        }
+      }
+    }
+
+    // Copy bundled template
+    const content = await Deno.readTextFile(bundledPath);
+    await Deno.writeTextFile(destPath, content);
+    created.push(role);
+  }
+
+  return { created, skipped };
+}
+
+/**
+ * List all available roles (bundled and custom).
+ */
+export async function listAvailableRoles(
+  basePath: string = ".",
+): Promise<RoleInfo[]> {
+  const roles: RoleInfo[] = [];
+  const seenNames = new Set<string>();
+
+  // Check user templates directory first
+  const userTemplatesDir = `${basePath}/${TEMPLATES_DIR}`;
+  try {
+    for await (const entry of Deno.readDir(userTemplatesDir)) {
+      if (entry.isFile && entry.name.endsWith(".md")) {
+        const name = entry.name.replace(/\.md$/, "");
+        seenNames.add(name);
+        const isPredefined = PREDEFINED_ROLES.includes(
+          name as PredefinedRole,
+        );
+        roles.push({
+          name,
+          description: isPredefined
+            ? ROLE_DESCRIPTIONS[name as PredefinedRole] + " (customized)"
+            : "Custom role",
+          source: "custom",
+        });
+      }
+    }
+  } catch (error) {
+    if (!(error instanceof Deno.errors.NotFound)) {
+      throw error;
+    }
+  }
+
+  // Add bundled roles not already customized
+  for (const role of PREDEFINED_ROLES) {
+    if (!seenNames.has(role)) {
+      roles.push({
+        name: role,
+        description: ROLE_DESCRIPTIONS[role],
+        source: "bundled",
+      });
+    }
+  }
+
+  // Sort: default first, then alphabetically
+  roles.sort((a, b) => {
+    if (a.name === DEFAULT_ROLE) return -1;
+    if (b.name === DEFAULT_ROLE) return 1;
+    return a.name.localeCompare(b.name);
+  });
+
+  return roles;
 }
 
 /**

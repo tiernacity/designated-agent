@@ -7,11 +7,11 @@ export const agentRolesCommand = new Command()
   .action(async () => {
     const roles = await listAvailableRoles();
 
-    console.log("Available role templates:\n");
+    console.log("Available roles:\n");
     for (const role of roles) {
-      const source = role.source === "custom" ? " [custom]" : "";
-      console.log(`  ${role.name}${source}`);
+      console.log(`  ${role.name}`);
       console.log(`    ${role.description}`);
+      console.log(`    template: ${role.template}`);
     }
     console.log("\nUsage: da agent instruct <name> --role <role>");
   });

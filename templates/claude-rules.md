@@ -97,6 +97,41 @@ designated-agent match --verbose <path>            # Show match details
 
 The most specific agent is listed first (based on path depth).
 
+## Roles
+
+Roles provide specialized prompts tailored to different types of work. Each role
+adjusts the agent's focus and output format.
+
+### List available roles
+
+```bash
+designated-agent agent roles
+```
+
+This shows all configured roles with descriptions of when to use each one.
+Review this output to understand what roles are available in this project.
+
+### Using roles
+
+Pass the `--role` flag when spawning task agents:
+
+```bash
+designated-agent agent instruct <name> --role <role>
+```
+
+### Choosing a role
+
+Match the role to the type of work:
+
+- **Planning or designing** changes? Use a design-focused role
+- **Writing or modifying** code? Use an implementation-focused role
+- **Reviewing** code or designs? Use a review-focused role
+- **Researching** or answering questions? Use an info-focused role
+- **General** work? Use the default role
+
+Run `designated-agent agent roles` to see the exact roles and descriptions
+configured for this project.
+
 ## Workflow (REQUIRED)
 
 **You MUST delegate to Task agents when working on code with an associated
@@ -122,15 +157,18 @@ When `designated-agent match` returns an agent, spawn a Task agent with this
 prompt structure:
 
 ```
-Run `designated-agent agent instruct <name>` and follow the instructions it
-outputs.
+Run `designated-agent agent instruct <name> --role <role>` and follow the
+instructions it outputs.
 
 TASK: <specific task description>
 ```
 
+Choose the appropriate role based on the task type. If unsure, run
+`designated-agent agent roles` first to see available options.
+
 The sub-agent will:
 
-1. Run the command to retrieve its module-specific instructions
+1. Run the command to retrieve its role-specific instructions
 2. Follow those instructions while completing the task
 3. Return results to the main conversation
 

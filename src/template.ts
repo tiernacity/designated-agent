@@ -1,14 +1,22 @@
 import { Eta } from "eta";
+import { parse } from "@std/toml";
 import {
   CLAUDE_RULES_FILE,
   DA_CHECK_COMMAND_FILE,
-  TEMPLATE_FILE,
+  ROLES_FILE,
+  TEMPLATES_DIR,
 } from "./config.ts";
 import { AGENTS_DIR } from "./agents.ts";
 
-/** Path to bundled template file relative to this module */
-const BUNDLED_TEMPLATE_PATH = new URL(
-  "../templates/instruction-template.md",
+/** Path to bundled role templates directory */
+const BUNDLED_ROLES_DIR = new URL(
+  "../templates/roles/",
+  import.meta.url,
+);
+
+/** Path to bundled roles.toml file */
+const BUNDLED_ROLES_FILE = new URL(
+  "../templates/roles.toml",
   import.meta.url,
 );
 
@@ -38,6 +46,18 @@ export interface TemplateData {
   instruction: string;
   paths: string[];
   required_reading: string[];
+}
+
+/** Role configuration from roles.toml */
+export interface RoleConfig {
+  name: string;
+  template: string;
+  description: string;
+}
+
+/** Wrapper for roles.toml file structure */
+interface RolesFile {
+  roles?: RoleConfig[];
 }
 
 /**
@@ -75,30 +95,83 @@ export function buildTemplateVars(
 }
 
 /**
- * Read template file from filesystem.
- * Throws if file doesn't exist.
+ * Read and parse roles.toml file.
+ * Falls back to bundled roles.toml if user file doesn't exist.
  */
-export async function readTemplateFile(
+export async function readRolesFile(
+  basePath: string = ".",
+): Promise<RoleConfig[]> {
+  const userPath = `${basePath}/${ROLES_FILE}`;
+
+  // Try user config first
+  try {
+    const content = await Deno.readTextFile(userPath);
+    const parsed = parse(content) as RolesFile;
+    return parsed.roles ?? [];
+  } catch (error) {
+    if (!(error instanceof Deno.errors.NotFound)) {
+      throw error;
+    }
+  }
+
+  // Fall back to bundled config
+  const content = await Deno.readTextFile(BUNDLED_ROLES_FILE);
+  const parsed = parse(content) as RolesFile;
+  return parsed.roles ?? [];
+}
+
+/**
+ * Get a role configuration by name.
+ */
+export async function getRoleConfig(
+  roleName: string,
+  basePath: string = ".",
+): Promise<RoleConfig> {
+  const roles = await readRolesFile(basePath);
+  const role = roles.find((r) => r.name === roleName);
+  if (!role) {
+    throw new Error(
+      `Role '${roleName}' not found. Run 'da agent roles' to list available roles.`,
+    );
+  }
+  return role;
+}
+
+/**
+ * Read a role template with fallback resolution.
+ * Looks up template filename from roles.toml, then:
+ * Priority: user template > bundled template > error
+ */
+export async function readRoleTemplate(
+  roleName: string,
   basePath: string = ".",
 ): Promise<string> {
-  const filePath = `${basePath}/${TEMPLATE_FILE}`;
+  // Get the template filename from role config
+  const role = await getRoleConfig(roleName, basePath);
+  const templateFile = role.template;
+
+  // Try user template first
+  const userPath = `${basePath}/${TEMPLATES_DIR}/${templateFile}`;
   try {
-    return await Deno.readTextFile(filePath);
+    return await Deno.readTextFile(userPath);
+  } catch (error) {
+    if (!(error instanceof Deno.errors.NotFound)) {
+      throw error;
+    }
+  }
+
+  // Try bundled template
+  const bundledPath = new URL(templateFile, BUNDLED_ROLES_DIR);
+  try {
+    return await Deno.readTextFile(bundledPath);
   } catch (error) {
     if (error instanceof Deno.errors.NotFound) {
       throw new Error(
-        `${TEMPLATE_FILE} not found. Run 'designated-agent init' first.`,
+        `Template '${templateFile}' for role '${roleName}' not found.`,
       );
     }
     throw error;
   }
-}
-
-/**
- * Read the bundled template from this package.
- */
-async function readBundledTemplate(): Promise<string> {
-  return await Deno.readTextFile(BUNDLED_TEMPLATE_PATH);
 }
 
 /**
@@ -116,24 +189,26 @@ async function readBundledDaCheckCommand(): Promise<string> {
 }
 
 /**
- * Initialize template file by copying from bundled template (idempotent).
+ * Initialize roles.toml by copying from bundled file.
  * Returns true if file was created/updated, false if it already existed.
  */
-export async function initTemplateFile(
+export async function initRolesFile(
   basePath: string = ".",
   force: boolean = false,
 ): Promise<boolean> {
-  const dirPath = `${basePath}/${AGENTS_DIR}`;
-  const filePath = `${basePath}/${TEMPLATE_FILE}`;
+  const agentsDir = `${basePath}/${AGENTS_DIR}`;
+  const filePath = `${basePath}/${ROLES_FILE}`;
 
+  // Ensure directory exists
   try {
-    await Deno.mkdir(dirPath, { recursive: true });
+    await Deno.mkdir(agentsDir, { recursive: true });
   } catch (error) {
     if (!(error instanceof Deno.errors.AlreadyExists)) {
       throw error;
     }
   }
 
+  // Check if file already exists
   if (!force) {
     try {
       await Deno.stat(filePath);
@@ -145,9 +220,91 @@ export async function initTemplateFile(
     }
   }
 
-  const content = await readBundledTemplate();
+  // Copy bundled roles.toml
+  const content = await Deno.readTextFile(BUNDLED_ROLES_FILE);
   await Deno.writeTextFile(filePath, content);
   return true;
+}
+
+/**
+ * Initialize templates directory with template files for all configured roles.
+ * Returns the number of templates created/updated.
+ */
+export async function initTemplatesDirectory(
+  basePath: string = ".",
+  force: boolean = false,
+): Promise<{ created: string[]; skipped: string[] }> {
+  const templatesDir = `${basePath}/${TEMPLATES_DIR}`;
+
+  // Ensure directory exists
+  try {
+    await Deno.mkdir(templatesDir, { recursive: true });
+  } catch (error) {
+    if (!(error instanceof Deno.errors.AlreadyExists)) {
+      throw error;
+    }
+  }
+
+  // Get roles from config (will use bundled if no user config)
+  const roles = await readRolesFile(basePath);
+
+  const created: string[] = [];
+  const skipped: string[] = [];
+
+  // Track which template files we've already processed
+  const processedTemplates = new Set<string>();
+
+  // Copy template files for each role
+  for (const role of roles) {
+    const templateFile = role.template;
+
+    // Skip if we've already processed this template
+    if (processedTemplates.has(templateFile)) {
+      continue;
+    }
+    processedTemplates.add(templateFile);
+
+    const destPath = `${templatesDir}/${templateFile}`;
+    const bundledPath = new URL(templateFile, BUNDLED_ROLES_DIR);
+
+    // Check if file already exists
+    if (!force) {
+      try {
+        await Deno.stat(destPath);
+        skipped.push(templateFile);
+        continue;
+      } catch (error) {
+        if (!(error instanceof Deno.errors.NotFound)) {
+          throw error;
+        }
+      }
+    }
+
+    // Try to copy bundled template
+    try {
+      const content = await Deno.readTextFile(bundledPath);
+      await Deno.writeTextFile(destPath, content);
+      created.push(templateFile);
+    } catch (error) {
+      if (error instanceof Deno.errors.NotFound) {
+        // Bundled template doesn't exist - that's OK for custom roles
+        // User will need to create the template manually
+        continue;
+      }
+      throw error;
+    }
+  }
+
+  return { created, skipped };
+}
+
+/**
+ * List all available roles from roles.toml.
+ */
+export async function listAvailableRoles(
+  basePath: string = ".",
+): Promise<RoleConfig[]> {
+  return await readRolesFile(basePath);
 }
 
 /**

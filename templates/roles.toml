@@ -1,0 +1,38 @@
+# Role configuration for designated-agent
+# Each role maps to a template file and has a description.
+#
+# To customize:
+# - Edit descriptions to match your team's workflow
+# - Change template mappings to use different templates
+# - Add new roles for your specific use cases
+# - Remove roles you don't need
+
+[[roles]]
+name = "default"
+template = "default.md"
+description = "General purpose (use when no specific role fits)"
+
+[[roles]]
+name = "design"
+template = "design.md"
+description = "Use when planning changes, exploring architecture, or creating specs"
+
+[[roles]]
+name = "implement"
+template = "implement.md"
+description = "Use when writing or modifying code"
+
+[[roles]]
+name = "review-code"
+template = "review-code.md"
+description = "Use when reviewing PRs or checking code for issues"
+
+[[roles]]
+name = "review-design"
+template = "review-design.md"
+description = "Use when evaluating proposed designs or architecture decisions"
+
+[[roles]]
+name = "info"
+template = "info.md"
+description = "Use when researching the codebase or answering questions"

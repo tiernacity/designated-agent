@@ -22,8 +22,14 @@ export const MAX_INSTRUCTION_CHARS = 8000;
  */
 export const MAX_READING_LIST_CHARS = 32000;
 
-/** Path to template file in user's project */
-export const TEMPLATE_FILE = ".designated-agent/instruction-template.md";
+/** Path to templates directory in user's project */
+export const TEMPLATES_DIR = ".designated-agent/templates";
+
+/** Path to roles configuration file in user's project */
+export const ROLES_FILE = ".designated-agent/roles.toml";
+
+/** Default role when none specified */
+export const DEFAULT_ROLE = "default";
 
 /** Path to Claude rules file in user's project */
 export const CLAUDE_RULES_FILE = ".claude/rules/designated-agent.md";

@@ -1286,6 +1286,28 @@
       "created_at": "2026-01-23T21:40:16.861549+00:00",
       "updated_at": "2026-01-23T21:40:16.861549+00:00",
       "metadata_json": "{\"branch\":\"feat/roles\",\"confidence\":90,\"files\":[\"evaluation/PLAN.md\"]}"
+    },
+    {
+      "id": 118,
+      "change_id": "1110d967-32e5-4ea7-b090-6410e9437ae3",
+      "node_type": "observation",
+      "title": "Evaluation feedback: workflow clear, role system effective, needs threshold guidance for small changes",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-23T21:41:32.407289+00:00",
+      "updated_at": "2026-01-23T21:41:32.407289+00:00",
+      "metadata_json": "{\"branch\":\"feat/roles\",\"confidence\":90,\"files\":[\"~/.tasks/designated-agent-feedback.md\"]}"
+    },
+    {
+      "id": 119,
+      "change_id": "a739657f-d7aa-4913-9d46-3ab0c5649b07",
+      "node_type": "outcome",
+      "title": "Rules file tightened: ~50% reduction, added threshold guidance, addressed all feedback items",
+      "description": null,
+      "status": "pending",
+      "created_at": "2026-01-23T21:49:23.313741+00:00",
+      "updated_at": "2026-01-23T21:49:23.313741+00:00",
+      "metadata_json": "{\"branch\":\"feat/roles\",\"commit\":\"e0e44b6\",\"confidence\":95}"
     }
   ],
   "edges": [
@@ -2586,6 +2608,28 @@
       "weight": 1.0,
       "rationale": "Plan documented, ready for implementation",
       "created_at": "2026-01-23T21:40:20.998470+00:00"
+    },
+    {
+      "id": 119,
+      "from_node_id": 115,
+      "to_node_id": 118,
+      "from_change_id": "4dbec77c-2b1f-44ec-9f95-06ad20a80796",
+      "to_change_id": "1110d967-32e5-4ea7-b090-6410e9437ae3",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Real-world testing feedback on roles feature",
+      "created_at": "2026-01-23T21:41:36.900925+00:00"
+    },
+    {
+      "id": 120,
+      "from_node_id": 118,
+      "to_node_id": 119,
+      "from_change_id": "1110d967-32e5-4ea7-b090-6410e9437ae3",
+      "to_change_id": "a739657f-d7aa-4913-9d46-3ab0c5649b07",
+      "edge_type": "leads_to",
+      "weight": 1.0,
+      "rationale": "Feedback addressed",
+      "created_at": "2026-01-23T21:49:29.526231+00:00"
     }
   ]
 }

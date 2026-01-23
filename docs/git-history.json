@@ -1,5 +1,13 @@
 [
   {
+    "hash": "e0e44b60e2b70cdd3f1340909f4aefbe4903adc0",
+    "short_hash": "e0e44b6",
+    "author": "Chris Tierney",
+    "date": "2026-01-23T21:49:17Z",
+    "message": "docs: tighten rules file based on evaluation feedback\n\nAddress feedback from real-world testing:\n- Add threshold guidance (delegate for non-trivial, skip for trivial)\n- Reduce rules file by ~50% while preserving essential info\n- Remove redundant explanations and consolidate commands\n- Tighten prose throughout\n\nRules file now ~95 lines vs ~180 before.\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
+    "files_changed": 2
+  },
+  {
     "hash": "174dc6022777b5e3b2ebc5f9a6085689b57b8d6d",
     "short_hash": "174dc60",
     "author": "Chris Tierney",

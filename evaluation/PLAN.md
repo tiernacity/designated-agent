@@ -88,18 +88,17 @@ Use `deno task dev` to run in development.
 
 ## Agent Workflow
 
-This project uses designated-agent for module-specific instructions.
-See `.claude/rules/designated-agent.md` for the required workflow.
+This project uses designated-agent for module-specific instructions. See
+`.claude/rules/designated-agent.md` for the required workflow.
 
-Before working on any code, check for relevant agents:
-\`\`\`bash
-da match <path>
-\`\`\`
+Before working on any code, check for relevant agents: \`\`\`bash da match
+<path> \`\`\`
 ```
 
 ### EVALUATION.md Content
 
 Post-completion instructions asking the session to:
+
 1. Reflect on the designated-agent workflow
 2. Evaluate role usefulness
 3. Note friction points
@@ -127,6 +126,7 @@ cd /tmp/da-eval-*
 ### Comparing Versions
 
 To test changes to designated-agent:
+
 1. Install new version: `deno task install`
 2. Copy fresh template
 3. Run evaluation
@@ -149,10 +149,12 @@ To test changes to designated-agent:
 ## Agent Instructions (AGENT.md Content)
 
 ### src/cli/AGENT.md
+
 ```markdown
 You are working on the CLI module for Task Tracker.
 
 Focus on:
+
 - Clean command-line interface patterns
 - Helpful error messages for users
 - Consistent output formatting
@@ -161,10 +163,12 @@ Use Cliffy for command parsing (already configured in deno.json).
 ```
 
 ### src/core/AGENT.md
+
 ```markdown
 You are working on the core business logic for Task Tracker.
 
 Focus on:
+
 - Data validation and integrity
 - Clear function interfaces
 - Edge case handling
@@ -173,10 +177,12 @@ Tasks are stored as JSON in ~/.tasks/tasks.json
 ```
 
 ### src/utils/AGENT.md
+
 ```markdown
 You are working on shared utilities for Task Tracker.
 
 Focus on:
+
 - Reusable, well-tested functions
 - Clear error handling patterns
 - No side effects where possible
@@ -185,6 +191,7 @@ Focus on:
 ## Success Criteria
 
 The evaluation template is successful if:
+
 1. A fresh session can follow the roadmap without confusion
 2. The session naturally uses designated-agent workflow (match → delegate)
 3. The session uses appropriate roles for different task types
